@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Generated local preview artifacts
+preview.html
+dist/flapy-preview.svg
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+*~
