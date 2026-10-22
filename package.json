@@ -1,0 +1,16 @@
+{
+  "name": "flapy",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Generate an animated Flappy Bird-style SVG from a GitHub contribution graph.",
+  "type": "module",
+  "scripts": {
+    "generate": "node generate.mjs",
+    "preview": "node regen-preview.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
+}
