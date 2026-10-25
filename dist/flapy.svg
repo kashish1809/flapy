@@ -470,7 +470,7 @@
         keyTimes="0;0.3031;0.31739;0.33323;0.33333;0.63644;0.65072;0.66657;0.66667;0.96977;0.98406;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="728" y="0" width="11" height="11" rx="2.5" fill="#063424"/>
+      <rect x="728" y="0" width="11" height="11" rx="2.5" fill="#0b472a"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;-2.9 42.9;-2.9 42.9;0 0;0 0;-3.5 29;-3.5 29;0 0;0 0;1.2 39;1.2 39" keyTimes="0;0.30882;0.32311;0.33323;0.33333;0.64216;0.65644;0.66657;0.66667;0.97549;0.98978;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -480,7 +480,7 @@
     </g>
   
     <g>
-      <rect x="14.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="14.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="14.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="14.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="15.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="15.5" y="15.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="15.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="15.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;-4.9 33.7;-4.9 33.7;0 0;0 0;0 0;0 0" keyTimes="0;0.0143;0.02858;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -489,7 +489,7 @@
         keyTimes="0;0.0143;0.02858;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="70.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="70.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="70.9" y="28.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="70.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="71.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="71.5" y="15.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="71.5" y="29.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="71.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;1.4 35.7;1.4 35.7;0 0;0 0;0 0;0 0" keyTimes="0;0.03717;0.05146;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -498,7 +498,7 @@
         keyTimes="0;0.03717;0.05146;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="126.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="126.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="126.9" y="28.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="126.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="127.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="127.5" y="15.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="127.5" y="29.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="127.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;1.6 35.7;1.6 35.7;0 0;0 0;0 0;0 0" keyTimes="0;0.06005;0.07433;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -507,7 +507,7 @@
         keyTimes="0;0.06005;0.07433;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="182.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="182.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="182.9" y="28.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="182.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="183.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="183.5" y="15.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="183.5" y="29.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="183.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;2.4 43.8;2.4 43.8;0 0;0 0;0 0;0 0" keyTimes="0;0.08292;0.09721;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -516,7 +516,7 @@
         keyTimes="0;0.08292;0.09721;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="238.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="238.9" y="56.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="238.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="238.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="239.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="239.5" y="57.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="239.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="239.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;-5.6 34;-5.6 34;0 0;0 0;0 0;0 0" keyTimes="0;0.1058;0.12009;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -525,7 +525,7 @@
         keyTimes="0;0.1058;0.12009;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="294.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="294.9" y="56.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="294.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="294.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="295.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="295.5" y="57.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="295.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="295.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;1.8 38.6;1.8 38.6;0 0;0 0;0 0;0 0" keyTimes="0;0.12868;0.14296;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -534,7 +534,7 @@
         keyTimes="0;0.12868;0.14296;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="350.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="350.9" y="56.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="350.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="350.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="351.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="351.5" y="57.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="351.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="351.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;-6.1 28.4;-6.1 28.4;0 0;0 0;0 0;0 0" keyTimes="0;0.15155;0.16584;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -543,7 +543,7 @@
         keyTimes="0;0.15155;0.16584;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="406.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="406.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="406.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="406.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="407.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="407.5" y="15.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="407.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="407.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;-3 27.8;-3 27.8;0 0;0 0;0 0;0 0" keyTimes="0;0.17443;0.18871;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -552,7 +552,7 @@
         keyTimes="0;0.17443;0.18871;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="462.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="462.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="462.9" y="28.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="462.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="463.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="463.5" y="15.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="463.5" y="29.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="463.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;-2.1 32.4;-2.1 32.4;0 0;0 0;0 0;0 0" keyTimes="0;0.1973;0.21159;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -561,7 +561,7 @@
         keyTimes="0;0.1973;0.21159;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="518.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="518.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#0b472a" stroke="#3ddc6b" stroke-width="1.8"/><rect x="518.9" y="28.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="518.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="519.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="519.5" y="15.5" width="8" height="8" rx="2" fill="#0b472a" stroke="#3ddc6b" stroke-width="1.5"/><rect x="519.5" y="29.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="519.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;5.2 32.1;5.2 32.1;0 0;0 0;0 0;0 0" keyTimes="0;0.22018;0.23447;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -570,7 +570,7 @@
         keyTimes="0;0.22018;0.23447;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="574.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="574.9" y="56.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="574.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="574.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="575.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="575.5" y="57.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="575.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="575.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;-1.7 31.1;-1.7 31.1;0 0;0 0;0 0;0 0" keyTimes="0;0.24306;0.25734;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -579,7 +579,7 @@
         keyTimes="0;0.24306;0.25734;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="630.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="630.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="630.9" y="28.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="630.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="631.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="631.5" y="15.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="631.5" y="29.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="631.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;-2.8 34.9;-2.8 34.9;0 0;0 0;0 0;0 0" keyTimes="0;0.26593;0.28022;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -588,7 +588,7 @@
         keyTimes="0;0.26593;0.28022;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="686.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="686.9" y="56.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="686.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="686.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="687.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="687.5" y="57.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="687.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="687.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;4 31.6;4 31.6;0 0;0 0;0 0;0 0" keyTimes="0;0.28881;0.30309;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -597,7 +597,7 @@
         keyTimes="0;0.28881;0.30309;0.33323;0.33333;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="14.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="14.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="14.9" y="28.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="14.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="15.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="15.5" y="15.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="15.5" y="29.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="15.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;-5.2 27.4;-5.2 27.4;0 0;0 0" keyTimes="0;0.33323;0.33333;0.34763;0.36192;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -606,7 +606,7 @@
         keyTimes="0;0.33323;0.33333;0.34763;0.36192;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="70.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="70.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="70.9" y="28.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="70.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="71.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="71.5" y="15.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="71.5" y="29.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="71.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;3.4 35.4;3.4 35.4;0 0;0 0" keyTimes="0;0.33323;0.33333;0.37051;0.38479;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -615,7 +615,7 @@
         keyTimes="0;0.33323;0.33333;0.37051;0.38479;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="126.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="126.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="126.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="126.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="127.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="127.5" y="15.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="127.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="127.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;7.6 37.3;7.6 37.3;0 0;0 0" keyTimes="0;0.33323;0.33333;0.39338;0.40767;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -624,7 +624,7 @@
         keyTimes="0;0.33323;0.33333;0.39338;0.40767;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="182.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="182.9" y="56.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="182.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="182.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="183.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="183.5" y="57.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="183.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="183.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;1.3 32.7;1.3 32.7;0 0;0 0" keyTimes="0;0.33323;0.33333;0.41626;0.43054;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -633,7 +633,7 @@
         keyTimes="0;0.33323;0.33333;0.41626;0.43054;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="238.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="238.9" y="56.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="238.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="238.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="239.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="239.5" y="57.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="239.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="239.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;-4.7 37.8;-4.7 37.8;0 0;0 0" keyTimes="0;0.33323;0.33333;0.43913;0.45342;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -642,7 +642,7 @@
         keyTimes="0;0.33323;0.33333;0.43913;0.45342;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="294.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="294.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="294.9" y="28.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="294.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="295.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="295.5" y="15.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="295.5" y="29.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="295.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;-2.4 34;-2.4 34;0 0;0 0" keyTimes="0;0.33323;0.33333;0.46201;0.4763;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -651,7 +651,7 @@
         keyTimes="0;0.33323;0.33333;0.46201;0.4763;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="350.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="350.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="350.9" y="28.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="350.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="351.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="351.5" y="15.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="351.5" y="29.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="351.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;3.4 43;3.4 43;0 0;0 0" keyTimes="0;0.33323;0.33333;0.48489;0.49917;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -660,7 +660,7 @@
         keyTimes="0;0.33323;0.33333;0.48489;0.49917;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="406.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="406.9" y="56.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="406.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="406.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="407.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="407.5" y="57.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="407.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="407.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;5.7 36.8;5.7 36.8;0 0;0 0" keyTimes="0;0.33323;0.33333;0.50776;0.52205;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -669,7 +669,7 @@
         keyTimes="0;0.33323;0.33333;0.50776;0.52205;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="462.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="462.9" y="56.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="462.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="462.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="463.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="463.5" y="57.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="463.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="463.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;5.5 38;5.5 38;0 0;0 0" keyTimes="0;0.33323;0.33333;0.53064;0.54492;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -678,7 +678,7 @@
         keyTimes="0;0.33323;0.33333;0.53064;0.54492;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="518.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="518.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#0b472a" stroke="#3ddc6b" stroke-width="1.8"/><rect x="518.9" y="28.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="518.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="519.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="519.5" y="15.5" width="8" height="8" rx="2" fill="#0b472a" stroke="#3ddc6b" stroke-width="1.5"/><rect x="519.5" y="29.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="519.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;-8.2 31.5;-8.2 31.5;0 0;0 0" keyTimes="0;0.33323;0.33333;0.55351;0.5678;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -687,7 +687,7 @@
         keyTimes="0;0.33323;0.33333;0.55351;0.5678;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="574.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="574.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="574.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="574.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="575.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="575.5" y="15.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="575.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="575.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;7.7 42.9;7.7 42.9;0 0;0 0" keyTimes="0;0.33323;0.33333;0.57639;0.59067;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -696,7 +696,7 @@
         keyTimes="0;0.33323;0.33333;0.57639;0.59067;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="630.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="630.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="630.9" y="28.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="630.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="631.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="631.5" y="15.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="631.5" y="29.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="631.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;4.7 38.2;4.7 38.2;0 0;0 0" keyTimes="0;0.33323;0.33333;0.59926;0.61355;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -705,7 +705,7 @@
         keyTimes="0;0.33323;0.33333;0.59926;0.61355;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="686.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="686.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="686.9" y="28.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="686.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="687.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="687.5" y="15.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="687.5" y="29.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="687.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;-1.8 43.2;-1.8 43.2;0 0;0 0" keyTimes="0;0.33323;0.33333;0.62214;0.63643;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -714,7 +714,7 @@
         keyTimes="0;0.33323;0.33333;0.62214;0.63643;0.66657;0.66667;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="14.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="14.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="14.9" y="28.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="14.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="14.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="15.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="15.5" y="15.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="15.5" y="29.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="15.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="15.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;0 0;0 0;7.4 34.8;7.4 34.8" keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.68096;0.69525;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -723,7 +723,7 @@
         keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.68096;0.69525;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="70.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="70.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="70.9" y="56.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="70.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="70.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="71.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="71.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="71.5" y="57.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="71.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="71.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;0 0;0 0;3.9 30.6;3.9 30.6" keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.70384;0.71813;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -732,7 +732,7 @@
         keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.70384;0.71813;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="126.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="126.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="126.9" y="56.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="126.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="126.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="127.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="127.5" y="15.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="127.5" y="57.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="127.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="127.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;0 0;0 0;-8.6 40.2;-8.6 40.2" keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.72672;0.741;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -741,7 +741,7 @@
         keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.72672;0.741;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="182.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="182.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="182.9" y="28.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="182.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="182.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="183.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="183.5" y="15.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="183.5" y="29.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="183.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="183.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;0 0;0 0;6.2 39.5;6.2 39.5" keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.74959;0.76388;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -750,7 +750,7 @@
         keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.74959;0.76388;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="238.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="238.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="238.9" y="56.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="238.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="238.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="239.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="239.5" y="15.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="239.5" y="57.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="239.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="239.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;0 0;0 0;-1.8 27.9;-1.8 27.9" keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.77247;0.78675;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -759,7 +759,7 @@
         keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.77247;0.78675;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="294.9" y="28.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="294.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="294.9" y="56.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="294.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="294.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="295.5" y="29.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="295.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="295.5" y="57.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="295.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="295.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;0 0;0 0;-4.9 30.5;-4.9 30.5" keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.79534;0.80963;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -768,7 +768,7 @@
         keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.79534;0.80963;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="350.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="350.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="350.9" y="28.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="350.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="350.9" y="56.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="351.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="351.5" y="15.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="351.5" y="29.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="351.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="351.5" y="57.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;0 0;0 0;-0.4 37.4;-0.4 37.4" keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.81822;0.8325;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -777,7 +777,7 @@
         keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.81822;0.8325;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="406.9" y="28.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="406.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="406.9" y="56.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="406.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="406.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="407.5" y="29.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="407.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="407.5" y="57.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="407.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="407.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;0 0;0 0;-2 29.1;-2 29.1" keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.84109;0.85538;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -786,7 +786,7 @@
         keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.84109;0.85538;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="462.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="462.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="462.9" y="28.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="462.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="462.9" y="56.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="463.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="463.5" y="15.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="463.5" y="29.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="463.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="463.5" y="57.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;0 0;0 0;-8 39.4;-8 39.4" keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.86397;0.87826;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -795,7 +795,7 @@
         keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.86397;0.87826;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="518.9" y="28.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="518.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="518.9" y="56.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="518.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="518.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="519.5" y="29.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="519.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="519.5" y="57.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="519.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="519.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;0 0;0 0;-2.6 40.7;-2.6 40.7" keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.88685;0.90113;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -804,7 +804,7 @@
         keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.88685;0.90113;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="574.9" y="28.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="574.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="574.9" y="56.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="574.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="574.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="575.5" y="29.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="575.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="575.5" y="57.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="575.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="575.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;0 0;0 0;5.7 42.3;5.7 42.3" keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.90972;0.92401;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -813,7 +813,7 @@
         keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.90972;0.92401;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="630.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="630.9" y="42.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="630.9" y="56.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="630.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="630.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="631.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="631.5" y="43.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="631.5" y="57.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="631.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="631.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;0 0;0 0;-1.3 39.8;-1.3 39.8" keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.9326;0.94688;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
@@ -822,7 +822,7 @@
         keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.9326;0.94688;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="686.9" y="0.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="686.9" y="14.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="686.9" y="56.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="686.9" y="70.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/><rect x="686.9" y="84.9" width="9.2" height="9.2" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.8"/>
+      <rect x="687.5" y="1.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="687.5" y="15.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="687.5" y="57.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="687.5" y="71.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/><rect x="687.5" y="85.5" width="8" height="8" rx="2" fill="#1c2127" stroke="#3ddc6b" stroke-width="1.5"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;0 0;0 0;0 0;0 0;6.3 30.4;6.3 30.4" keyTimes="0;0.33323;0.33333;0.66657;0.66667;0.95547;0.96976;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
