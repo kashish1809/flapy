@@ -228,7 +228,7 @@ export function generateFlappySvg(columns, userOptions = {}) {
     const start = clamp((startX - x0) / travel, 0, 1);
     return {
       start,
-      end: clamp(start + o.fallDuration / dur, start, 1),
+     end: Math.min(start + o.fallDuration / dur,1 - 2 * EPS * P),
       dx: randIn(-9, 9),
       dy: randIn(27, 44),
       rot: randIn(-20, 20),
