@@ -26,13 +26,13 @@ jobs:
       - name: Generate SVG
         env:
           GH_TOKEN: ${{ secrets.CONTRIBUTIONS_TOKEN }}
-          GITHUB_USERNAME: ${{ vars.GITHUB_USERNAME }}
+          FLAPY_USERNAME: ${{ vars.FLAPY_USERNAME }}
         run: |
-          if [ -z "$GITHUB_USERNAME" ]; then
-            echo "Missing repository variable GITHUB_USERNAME." >&2
+          if [ -z "$FLAPY_USERNAME" ]; then
+            echo "Missing repository variable FLAPY_USERNAME." >&2
             exit 1
           fi
-          node generate.mjs "$GITHUB_USERNAME" dist/flapy.svg
+          node generate.mjs "$FLAPY_USERNAME" dist/flapy.svg
 
       - name: Publish generated SVG
         run: |
