@@ -9,6 +9,8 @@ node_modules/
 # Generated local preview artifacts
 preview.html
 dist/flapy-preview.svg
+dist/flapy-preview-dark.svg
+dist/flapy-preview-light.svg
 
 # Editor and operating-system files
 .vscode/

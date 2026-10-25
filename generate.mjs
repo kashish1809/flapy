@@ -9,6 +9,7 @@ import { generateFlappySvg } from "./src/flappy.mjs";
 const GITHUB_API = "https://api.github.com/graphql";
 const DEFAULT_OUTPUT = "dist/flapy.svg";
 const DEFAULT_DURATION = 14;
+const VALID_THEMES = ["dark", "light", "auto"];
 const REQUEST_TIMEOUT_MS = 20_000;
 const MAX_ATTEMPTS = 3;
 
@@ -21,10 +22,14 @@ Arguments:
 Options:
   -o, --output <file>    Same as the output-file argument
   -d, --duration <sec>   Seconds per full flight (default: ${DEFAULT_DURATION})
+  -t, --theme <theme>    Color theme: dark, light, or auto (default: dark)
+                         Env fallback: FLAPY_THEME
+      --all-themes       Write dist/flapy-dark.svg and dist/flapy-light.svg
   -h, --help             Show this help
 
 Environment:
   GH_TOKEN or GITHUB_TOKEN   Token that can query the GitHub GraphQL API
+  FLAPY_THEME                Default theme when --theme is not specified
 `;
 
 const QUERY = `
@@ -55,6 +60,8 @@ function parseCli(argv) {
       options: {
         output: { type: "string", short: "o" },
         duration: { type: "string", short: "d" },
+        theme: { type: "string", short: "t" },
+        "all-themes": { type: "boolean" },
         help: { type: "boolean", short: "h" },
       },
     });
@@ -75,6 +82,15 @@ function parseCli(argv) {
   }
 
   const outputFile = values.output ?? positionals[1] ?? DEFAULT_OUTPUT;
+  const allThemes = values["all-themes"] ?? false;
+
+  // Theme: CLI flag > env var > default "dark"
+  const themeRaw = values.theme ?? process.env.FLAPY_THEME ?? "dark";
+  if (!VALID_THEMES.includes(themeRaw)) {
+    throw new UserError(
+      `Unknown theme "${themeRaw}". Valid themes are: ${VALID_THEMES.join(", ")}.`
+    );
+  }
 
   let duration = DEFAULT_DURATION;
   if (values.duration !== undefined) {
@@ -92,7 +108,7 @@ function parseCli(argv) {
     );
   }
 
-  return { username, outputFile, duration, token };
+  return { username, outputFile, duration, token, theme: themeRaw, allThemes };
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -215,15 +231,29 @@ async function main() {
     return;
   }
 
-  const { username, outputFile, duration, token } = cli;
+  const { username, outputFile, duration, token, theme, allThemes } = cli;
 
   console.log(`Fetching GitHub contributions for ${username}...`);
   const columns = convertWeeksToColumns(await fetchContributions(username, token));
 
-  const svg = generateFlappySvg(columns, { duration });
-  await writeFileSafely(outputFile, svg);
+  if (allThemes) {
+    const darkSvg = generateFlappySvg(columns, { duration, theme: "dark" });
+    const lightSvg = generateFlappySvg(columns, { duration, theme: "light" });
 
-  console.log(`Generated ${outputFile} successfully.`);
+    const dir = path.dirname(outputFile);
+    const darkFile = path.join(dir, "flapy-dark.svg");
+    const lightFile = path.join(dir, "flapy-light.svg");
+
+    await writeFileSafely(darkFile, darkSvg);
+    await writeFileSafely(lightFile, lightSvg);
+
+    console.log(`Generated ${darkFile} and ${lightFile} successfully.`);
+  } else {
+    const svg = generateFlappySvg(columns, { duration, theme });
+    await writeFileSafely(outputFile, svg);
+    console.log(`Generated ${outputFile} successfully.`);
+  }
+
   console.log(`Processed ${columns.length} contribution columns.`);
 }
 

@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 22
 
-      - name: Generate SVG
+      - name: Generate SVGs
         env:
           GH_TOKEN: ${{ secrets.CONTRIBUTIONS_TOKEN }}
           FLAPY_USERNAME: ${{ vars.FLAPY_USERNAME }}
@@ -32,14 +32,14 @@ jobs:
             echo "Missing repository variable FLAPY_USERNAME." >&2
             exit 1
           fi
-          node generate.mjs "$FLAPY_USERNAME" dist/flapy.svg
+          node generate.mjs "$FLAPY_USERNAME" --all-themes
 
-      - name: Publish generated SVG
+      - name: Publish generated SVGs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add -f dist/flapy.svg
+          git add -f dist/flapy-dark.svg dist/flapy-light.svg
 
           if git diff --cached --quiet; then
             echo "No changes to publish."

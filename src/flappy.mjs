@@ -15,7 +15,6 @@ const DEFAULTS = {
   pipeEvery: 4, // a pipe every N columns (needs room for the bird to swoop)
   pipeOffset: 1, // first pipe column index
   gapRows: 3, // height of the pipe gap, in rows
-
   fallDuration: 0.6, // seconds a cell group takes to tumble away
   seed: 1809, // deterministic randomness => stable daily diffs
 
@@ -29,6 +28,37 @@ const DEFAULTS = {
     { patterns: ["random", "zigzag", "stairs"], patternLength: 5, gapRows: 2 },
   ],
 };
+
+const THEMES = {
+  dark: {
+    background: "#15181d",
+    levels: ["#1c2127", "#063424", "#0b472a", "#176c34", "#04c449"],
+    pipe: "#3ddc6b",
+
+    birdTail: "#c9790a",
+    birdBody: "#f5a623",
+    birdBelly: "#ffe0a3",
+    birdWing: "#c9790a",
+    birdBeak: "#e8521d",
+    birdEye: "#1a1a1a",
+    birdGlint: "#ffffff",
+  },
+  light: {
+    background: "#ffffff",
+    levels: ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"],
+    pipe: "#8250df",
+
+    birdTail: "#b35900",
+    birdBody: "#e8912d",
+    birdBelly: "#ffd699",
+    birdWing: "#b35900",
+    birdBeak: "#cf3d0e",
+    birdEye: "#24292f",
+    birdGlint: "#ffffff",
+  },
+};
+
+const VALID_THEMES = ["dark", "light", "auto"];
 
 // Gap position (top row) for pipe number k within a pattern segment.
 const PATTERNS = {
@@ -46,20 +76,6 @@ const PATTERNS = {
   zigzag: (k, max) => (k % 2 === 0 ? 0 : max),
   // stays low, bumps up in the middle, back low
   hump: (k, max) => (k === 2 || k === 3 ? 0 : max),
-};
-
-const COLORS = {
-  background: "#15181d",
-  levels: ["#1c2127", "#063424", "#0b472a", "#176c34", "#04c449"],
-  pipe: "#3ddc6b", // pipe outline; cells keep their real contribution colour
-
-  birdTail: "#c9790a",
-  birdBody: "#f5a623",
-  birdBelly: "#ffe0a3",
-  birdWing: "#c9790a",
-  birdBeak: "#e8521d",
-  birdEye: "#1a1a1a",
-  birdGlint: "#ffffff",
 };
 
 const LEVEL_NAMES = {
@@ -109,13 +125,18 @@ function normalizeColumns(columns, rows) {
   );
 }
 
-const rect = (x, y, size, fill) =>
-  `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="2.5" fill="${fill}"/>`;
+// ---- rendering helpers that use CSS classes for auto mode ----
 
-// Pipe cell: same colour as the data underneath, drawn with a bright outline
-// (inset so it stays inside the 11px cell) so the real data still shows.
-const pipeRect = (x, y, size, fill, stroke) =>
-  `<rect x="${x + 1.5}" y="${y + 1.5}" width="${size - 3}" height="${size - 3}" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+// For dark/light: inline fill. For auto: CSS class referencing a custom property.
+const rect = (x, y, size, fill, lvlClass) =>
+  lvlClass
+    ? `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="2.5" class="${lvlClass}"/>`
+    : `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="2.5" fill="${fill}"/>`;
+
+const pipeRect = (x, y, size, fill, stroke, lvlClass, pipeClass) =>
+  pipeClass
+    ? `<rect x="${x + 1.5}" y="${y + 1.5}" width="${size - 3}" height="${size - 3}" rx="2" class="${lvlClass} ${pipeClass}"/>`
+    : `<rect x="${x + 1.5}" y="${y + 1.5}" width="${size - 3}" height="${size - 3}" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
 
 // Bird extents from its centre (px): beak, tail, and body half-width.
 const BIRD = { beak: 13, tail: 15, body: 9.4 };
@@ -174,7 +195,29 @@ function tumbleGroup({ cells, pivotX, pivotY, passes, dur }) {
 }
 
 /** The bird, drawn around (0,0), facing right. Wing flaps on its own. */
-function renderBird(pathValues, tiltValues, keyTimes, dur) {
+function renderBird(pathValues, tiltValues, keyTimes, dur, colors, prefix) {
+  const birdMarkup = prefix
+    ? `<polygon points="-8.4,0 -15,-3.3 -15,3.3" class="${prefix}bird-tail"/>
+        <ellipse cx="0" cy="0" rx="9.35" ry="7.29" class="${prefix}bird-body"/>
+        <ellipse cx="0.47" cy="2.8" rx="6.08" ry="3.93" class="${prefix}bird-belly"/>
+        <path d="M -0.94 0 Q 0.94 -8.42 -6.54 -7.48 Q -4.68 -0.94 -0.94 0 Z" class="${prefix}bird-wing">
+          <animateTransform attributeName="transform" type="rotate"
+            values="10 -0.94 0;-50 -0.94 0;10 -0.94 0" dur="0.35s" repeatCount="indefinite"/>
+        </path>
+        <polygon points="7.95,-1.12 12.62,0 7.95,1.68" class="${prefix}bird-beak"/>
+        <circle cx="4.21" cy="-2.06" r="1.59" class="${prefix}bird-eye"/>
+        <circle cx="4.68" cy="-2.52" r="0.47" class="${prefix}bird-glint"/>`
+    : `<polygon points="-8.4,0 -15,-3.3 -15,3.3" fill="${colors.birdTail}"/>
+        <ellipse cx="0" cy="0" rx="9.35" ry="7.29" fill="${colors.birdBody}"/>
+        <ellipse cx="0.47" cy="2.8" rx="6.08" ry="3.93" fill="${colors.birdBelly}"/>
+        <path d="M -0.94 0 Q 0.94 -8.42 -6.54 -7.48 Q -4.68 -0.94 -0.94 0 Z" fill="${colors.birdWing}">
+          <animateTransform attributeName="transform" type="rotate"
+            values="10 -0.94 0;-50 -0.94 0;10 -0.94 0" dur="0.35s" repeatCount="indefinite"/>
+        </path>
+        <polygon points="7.95,-1.12 12.62,0 7.95,1.68" fill="${colors.birdBeak}"/>
+        <circle cx="4.21" cy="-2.06" r="1.59" fill="${colors.birdEye}"/>
+        <circle cx="4.68" cy="-2.52" r="0.47" fill="${colors.birdGlint}"/>`;
+
   return `
     <g>
       <animateTransform attributeName="transform" type="translate"
@@ -186,22 +229,57 @@ function renderBird(pathValues, tiltValues, keyTimes, dur) {
           values="${tiltValues}"
           keyTimes="${keyTimes}" dur="${dur}s"
           repeatCount="indefinite" calcMode="linear"/>
-        <polygon points="-8.4,0 -15,-3.3 -15,3.3" fill="${COLORS.birdTail}"/>
-        <ellipse cx="0" cy="0" rx="9.35" ry="7.29" fill="${COLORS.birdBody}"/>
-        <ellipse cx="0.47" cy="2.8" rx="6.08" ry="3.93" fill="${COLORS.birdBelly}"/>
-        <path d="M -0.94 0 Q 0.94 -8.42 -6.54 -7.48 Q -4.68 -0.94 -0.94 0 Z" fill="${COLORS.birdWing}">
-          <animateTransform attributeName="transform" type="rotate"
-            values="10 -0.94 0;-50 -0.94 0;10 -0.94 0" dur="0.35s" repeatCount="indefinite"/>
-        </path>
-        <polygon points="7.95,-1.12 12.62,0 7.95,1.68" fill="${COLORS.birdBeak}"/>
-        <circle cx="4.21" cy="-2.06" r="1.59" fill="${COLORS.birdEye}"/>
-        <circle cx="4.68" cy="-2.52" r="0.47" fill="${COLORS.birdGlint}"/>
+        ${birdMarkup}
       </g>
     </g>`;
 }
 
+/**
+ * Build the <style> block for "auto" theme (prefers-color-scheme media query).
+ */
+function buildAutoStyle(dark, light, prefix) {
+  const p = prefix;
+  // CSS custom properties set on :root inside the SVG.
+  const varBlock = (t) => `
+      --${p}bg: ${t.background};
+      --${p}l0: ${t.levels[0]}; --${p}l1: ${t.levels[1]}; --${p}l2: ${t.levels[2]}; --${p}l3: ${t.levels[3]}; --${p}l4: ${t.levels[4]};
+      --${p}pipe: ${t.pipe};
+      --${p}bird-tail: ${t.birdTail}; --${p}bird-body: ${t.birdBody}; --${p}bird-belly: ${t.birdBelly};
+      --${p}bird-wing: ${t.birdWing}; --${p}bird-beak: ${t.birdBeak}; --${p}bird-eye: ${t.birdEye}; --${p}bird-glint: ${t.birdGlint};`;
+
+  return `<style>
+    :root {${varBlock(dark)}
+    }
+    @media (prefers-color-scheme: light) {
+      :root {${varBlock(light)}
+      }
+    }
+    .${p}bg { fill: var(--${p}bg); }
+    .${p}l0 { fill: var(--${p}l0); } .${p}l1 { fill: var(--${p}l1); } .${p}l2 { fill: var(--${p}l2); } .${p}l3 { fill: var(--${p}l3); } .${p}l4 { fill: var(--${p}l4); }
+    .${p}pipe-stroke { stroke: var(--${p}pipe); stroke-width: 1.5; }
+    .${p}bird-tail { fill: var(--${p}bird-tail); } .${p}bird-body { fill: var(--${p}bird-body); }
+    .${p}bird-belly { fill: var(--${p}bird-belly); } .${p}bird-wing { fill: var(--${p}bird-wing); }
+    .${p}bird-beak { fill: var(--${p}bird-beak); } .${p}bird-eye { fill: var(--${p}bird-eye); }
+    .${p}bird-glint { fill: var(--${p}bird-glint); }
+  </style>`;
+}
+
 export function generateFlappySvg(columns, userOptions = {}) {
   const o = { ...DEFAULTS, ...userOptions };
+  const theme = o.theme ?? "dark";
+
+  if (!VALID_THEMES.includes(theme)) {
+    throw new Error(
+      `Unknown theme "${theme}". Valid themes are: ${VALID_THEMES.join(", ")}.`
+    );
+  }
+
+  const isAuto = theme === "auto";
+  const colors = isAuto ? THEMES.dark : THEMES[theme];
+  // idPrefix namespaces all CSS class names so multiple SVGs in one document
+  // never collide. Defaults to "flapy-<theme>-" when a theme is set.
+  const idPrefix = o.idPrefix ?? `flapy-${theme}-`;
+
   const { rows, cellSize, cellGap } = o;
   const pitch = cellSize + cellGap;
   const dur = o.duration; // seconds per pass
@@ -256,13 +334,17 @@ export function generateFlappySvg(columns, userOptions = {}) {
     return { gapRows, pipes };
   });
 
+  // Helper: level class name for auto mode (prefixed)
+  const lvlClass = (lvl) => (isAuto ? `${idPrefix}l${lvl}` : null);
+  const pipeClass = isAuto ? `${idPrefix}pipe-stroke` : null;
+
   // ---- base grid: tumbles in every pass ----------------------------------
   const base = cols
     .map((col, i) => {
       const x = i * pitch;
       const cells = col
         .map((lvl, r) =>
-          lvl == null ? "" : rect(x, r * pitch, cellSize, COLORS.levels[lvl])
+          lvl == null ? "" : rect(x, r * pitch, cellSize, colors.levels[lvl], lvlClass(lvl))
         )
         .join("");
       if (!cells) return "";
@@ -288,8 +370,10 @@ export function generateFlappySvg(columns, userOptions = {}) {
                   p.x,
                   r * pitch,
                   cellSize,
-                  COLORS.levels[cols[p.col]?.[r] ?? 0],
-                  COLORS.pipe
+                  colors.levels[cols[p.col]?.[r] ?? 0],
+                  colors.pipe,
+                  lvlClass(cols[p.col]?.[r] ?? 0),
+                  pipeClass
                 )
           ).join("");
           return tumbleGroup({
@@ -348,11 +432,15 @@ export function generateFlappySvg(columns, userOptions = {}) {
     }
   });
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="GitHub contribution graph played as Flappy Bird">
-  <rect width="${width}" height="${height}" fill="${COLORS.background}"/>
+  const bgAttr = isAuto ? `class="${idPrefix}bg"` : `fill="${colors.background}"`;
+  const styleBlock = isAuto ? `\n  ${buildAutoStyle(THEMES.dark, THEMES.light, idPrefix)}` : "";
+  const birdPrefix = isAuto ? idPrefix : null;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="GitHub contribution graph played as Flappy Bird">${styleBlock}
+  <rect width="${width}" height="${height}" ${bgAttr}/>
   ${base}
   ${pipeSvg}
-  ${renderBird(vals.join(";"), tilts.join(";"), kts.join(";"), dur * P)}
+  ${renderBird(vals.join(";"), tilts.join(";"), kts.join(";"), dur * P, colors, birdPrefix)}
 </svg>
 `;
 }
