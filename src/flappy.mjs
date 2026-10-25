@@ -115,7 +115,7 @@ const rect = (x, y, size, fill) =>
 // Pipe cell: same colour as the data underneath, drawn with a bright outline
 // (inset so it stays inside the 11px cell) so the real data still shows.
 const pipeRect = (x, y, size, fill, stroke) =>
-  `<rect x="${x + 0.9}" y="${y + 0.9}" width="${size - 1.8}" height="${size - 1.8}" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>`;
+  `<rect x="${x + 1.5}" y="${y + 1.5}" width="${size - 3}" height="${size - 3}" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
 
 // Bird extents from its centre (px): beak, tail, and body half-width.
 const BIRD = { beak: 13, tail: 15, body: 9.4 };
