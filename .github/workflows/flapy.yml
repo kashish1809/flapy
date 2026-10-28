@@ -2,8 +2,8 @@ name: Generate Flapy Contribution Graph
 
 on:
   schedule:
-    # Run once every day at midnight UTC.
-    - cron: "0 0 * * *"
+    # Run every sunday at midnight UTC.
+    - cron: "0 0 * * 0"
 
   workflow_dispatch:
 
