@@ -5,6 +5,7 @@ import process from "node:process";
 import { parseArgs } from "node:util";
 
 import { generateFlappySvg } from "./src/flappy.mjs";
+import { resolveRange, toISORangeStrings, trimWeeks } from "./src/dateRange.mjs";
 
 const GITHUB_API = "https://api.github.com/graphql";
 const DEFAULT_OUTPUT = "dist/flapy.svg";
@@ -25,17 +26,34 @@ Options:
   -t, --theme <theme>    Color theme: dark, light, or auto (default: dark)
                          Env fallback: FLAPY_THEME
       --all-themes       Write dist/flapy-dark.svg and dist/flapy-light.svg
+      --year <YYYY>      Show that calendar year (2005 – current year)
+                         Env fallback: FLAPY_YEAR
+      --from <YYYY-MM-DD>  Start of a custom date range
+      --to   <YYYY-MM-DD>  End of a custom date range (max 1 year from --from)
+      --weeks <N>        Keep only the last N weekly columns (1–53)
+                         Env fallback: FLAPY_WEEKS
   -h, --help             Show this help
+
+  --year, --from/--to, and --weeks are mutually exclusive.
+  If only --from is given, --to defaults to from + 1 year (capped at today).
+  If only --to is given, --from defaults to to − 1 year.
+
+Examples:
+  node generate.mjs octocat --year 2025
+  node generate.mjs octocat --from 2025-03-01 --to 2025-08-31
+  node generate.mjs octocat --weeks 26
 
 Environment:
   GH_TOKEN or GITHUB_TOKEN   Token that can query the GitHub GraphQL API
   FLAPY_THEME                Default theme when --theme is not specified
+  FLAPY_YEAR                 Default --year when the flag is not specified
+  FLAPY_WEEKS                Default --weeks when the flag is not specified
 `;
 
 const QUERY = `
-query($login: String!) {
+query($login: String!, $from: DateTime, $to: DateTime) {
   user(login: $login) {
-    contributionsCollection {
+    contributionsCollection(from: $from, to: $to) {
       contributionCalendar {
         weeks {
           contributionDays {
@@ -62,6 +80,10 @@ function parseCli(argv) {
         duration: { type: "string", short: "d" },
         theme: { type: "string", short: "t" },
         "all-themes": { type: "boolean" },
+        year: { type: "string" },
+        from: { type: "string" },
+        to: { type: "string" },
+        weeks: { type: "string" },
         help: { type: "boolean", short: "h" },
       },
     });
@@ -108,12 +130,47 @@ function parseCli(argv) {
     );
   }
 
-  return { username, outputFile, duration, token, theme: themeRaw, allThemes };
+  // Date range: CLI flags > env vars
+  const yearRaw = values.year ?? process.env.FLAPY_YEAR ?? undefined;
+  const weeksRaw = values.weeks ?? process.env.FLAPY_WEEKS ?? undefined;
+  const fromRaw = values.from ?? undefined;
+  const toRaw = values.to ?? undefined;
+
+  let range;
+  try {
+    range = resolveRange({
+      year: yearRaw,
+      from: fromRaw,
+      to: toRaw,
+      weeks: weeksRaw,
+    });
+  } catch (error) {
+    throw new UserError(error.message);
+  }
+
+  return {
+    username,
+    outputFile,
+    duration,
+    token,
+    theme: themeRaw,
+    allThemes,
+    rangeFrom: range.from,
+    rangeTo: range.to,
+    weeks: range.weeks,
+  };
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function requestOnce(username, token) {
+async function requestOnce(username, token, rangeFrom, rangeTo) {
+  const variables = { login: username };
+  if (rangeFrom) {
+    const isoRange = toISORangeStrings(rangeFrom, rangeTo);
+    variables.from = isoRange.from;
+    variables.to = isoRange.to;
+  }
+
   const response = await fetch(GITHUB_API, {
     method: "POST",
     headers: {
@@ -121,7 +178,7 @@ async function requestOnce(username, token) {
       "Content-Type": "application/json",
       "User-Agent": "flapy",
     },
-    body: JSON.stringify({ query: QUERY, variables: { login: username } }),
+    body: JSON.stringify({ query: QUERY, variables }),
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
@@ -135,12 +192,12 @@ async function requestOnce(username, token) {
 }
 
 // Retries network failures, timeouts, 429 and 5xx with a short backoff.
-async function fetchContributions(username, token) {
+async function fetchContributions(username, token, rangeFrom, rangeTo) {
   let lastError;
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     try {
-      const { response, json } = await requestOnce(username, token);
+      const { response, json } = await requestOnce(username, token, rangeFrom, rangeTo);
 
       if (response.status === 401) {
         throw new UserError(
@@ -231,10 +288,15 @@ async function main() {
     return;
   }
 
-  const { username, outputFile, duration, token, theme, allThemes } = cli;
+  const { username, outputFile, duration, token, theme, allThemes, rangeFrom, rangeTo, weeks } = cli;
 
   console.log(`Fetching GitHub contributions for ${username}...`);
-  const columns = convertWeeksToColumns(await fetchContributions(username, token));
+  let columns = convertWeeksToColumns(
+    await fetchContributions(username, token, rangeFrom, rangeTo)
+  );
+
+  // --weeks: trim to last N columns after fetching
+  columns = trimWeeks(columns, weeks);
 
   if (allThemes) {
     const darkSvg = generateFlappySvg(columns, { duration, theme: "dark" });
@@ -257,11 +319,22 @@ async function main() {
   console.log(`Processed ${columns.length} contribution columns.`);
 }
 
-main().catch((error) => {
-  console.error(
-    error instanceof UserError
-      ? error.message
-      : `Generation failed: ${error.message}`
-  );
-  process.exit(1);
-});
+// Guard: only run main() when this file is the entry point.
+const isEntryPoint =
+  process.argv[1] &&
+  (await fs.realpath(process.argv[1]).catch(() => process.argv[1])) ===
+    (await fs.realpath(new URL(import.meta.url).pathname).catch(() => new URL(import.meta.url).pathname));
+
+if (isEntryPoint) {
+  main().catch((error) => {
+    console.error(
+      error instanceof UserError
+        ? error.message
+        : `Generation failed: ${error.message}`
+    );
+    process.exit(1);
+  });
+}
+
+// Export for testing (only useful when imported, main() won't run).
+export { parseCli, convertWeeksToColumns, fetchContributions, UserError, QUERY };

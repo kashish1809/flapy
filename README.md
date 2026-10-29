@@ -93,6 +93,48 @@ import { generateFlappySvg } from "./src/flappy.mjs";
 const svg = generateFlappySvg(columns, { theme: "light" });
 ```
 
+## Date range
+
+By default flapy shows the last 12 months of contributions (GitHub's default). You can customize the time range:
+
+### `--year`
+
+Show a full calendar year (January 1 – December 31):
+
+```bash
+GH_TOKEN="..." node generate.mjs YOUR_USERNAME --year 2025
+```
+
+Years before 2005 and years in the future are rejected. You can also set the `FLAPY_YEAR` environment variable as a fallback.
+
+### `--from` / `--to`
+
+Specify a custom date range in `YYYY-MM-DD` format:
+
+```bash
+GH_TOKEN="..." node generate.mjs YOUR_USERNAME --from 2025-03-01 --to 2025-08-31
+```
+
+- If only `--from` is given, `--to` defaults to one year later (capped at today).
+- If only `--to` is given, `--from` defaults to one year earlier.
+- GitHub's API allows **at most 1 year** between `--from` and `--to`. Longer ranges are rejected.
+
+### `--weeks`
+
+Keep only the last N weekly columns of the default (last 12 months) data:
+
+```bash
+GH_TOKEN="..." node generate.mjs YOUR_USERNAME --weeks 26
+```
+
+Valid values: 1–53. The data is fetched normally and then trimmed, so this does not change the API query. You can also set the `FLAPY_WEEKS` environment variable as a fallback.
+
+### Combining options
+
+`--year`, `--from`/`--to`, and `--weeks` are **mutually exclusive**. Using more than one gives a clear error.
+
+When `--all-themes` is used, the date range applies to both generated files.
+
 ## Add it to your profile README
 
 Once `dist/flapy-dark.svg` and `dist/flapy-light.svg` are committed to a repository (see the automation section below), embed them with:
