@@ -470,7 +470,7 @@
         keyTimes="0;0.3031;0.31739;0.33323;0.33333;0.63644;0.65072;0.66657;0.66667;0.96977;0.98406;1" dur="42s" repeatCount="indefinite"/>
     </g>
     <g>
-      <rect x="728" y="0" width="11" height="11" rx="2.5" fill="#176c34"/><rect x="728" y="14" width="11" height="11" rx="2.5" fill="#0b472a"/><rect x="728" y="28" width="11" height="11" rx="2.5" fill="#1c2127"/><rect x="728" y="42" width="11" height="11" rx="2.5" fill="#1c2127"/>
+      <rect x="728" y="0" width="11" height="11" rx="2.5" fill="#176c34"/><rect x="728" y="14" width="11" height="11" rx="2.5" fill="#0b472a"/><rect x="728" y="28" width="11" height="11" rx="2.5" fill="#1c2127"/><rect x="728" y="42" width="11" height="11" rx="2.5" fill="#063424"/><rect x="728" y="56" width="11" height="11" rx="2.5" fill="#063424"/>
       <animateTransform attributeName="transform" type="translate" additive="sum"
         values="0 0;0 0;-2.9 42.9;-2.9 42.9;0 0;0 0;-3.5 29;-3.5 29;0 0;0 0;1.2 39;1.2 39" keyTimes="0;0.30882;0.32311;0.33323;0.33333;0.64216;0.65644;0.66657;0.66667;0.97549;0.98978;1" dur="42s" repeatCount="indefinite"/>
       <animateTransform attributeName="transform" type="rotate" additive="sum"
