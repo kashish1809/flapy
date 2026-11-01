@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { generateFlappySvg } from "./src/flappy.mjs";
+import { loadConfig, resolveColorsForTheme } from "./src/config.mjs";
 
 // Resolve paths from this file so it works from any working directory.
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -25,8 +26,20 @@ const columns = Array.from({ length: 53 }, () =>
   })
 );
 
-const darkSvg = generateFlappySvg(columns, { duration: 14, theme: "dark" });
-const lightSvg = generateFlappySvg(columns, { duration: 14, theme: "light" });
+// Read config file if present so previews reflect custom colors.
+let config;
+try {
+  config = await loadConfig(undefined, root);
+} catch (err) {
+  console.warn(`Warning: could not load config: ${err.message}`);
+  config = {};
+}
+
+const darkColors = resolveColorsForTheme(config.colors ?? null, "dark");
+const lightColors = resolveColorsForTheme(config.colors ?? null, "light");
+
+const darkSvg = generateFlappySvg(columns, { duration: 14, theme: "dark", colors: darkColors });
+const lightSvg = generateFlappySvg(columns, { duration: 14, theme: "light", colors: lightColors });
 
 // Also write standalone SVG files for external use.
 await fs.mkdir(distDir, { recursive: true });

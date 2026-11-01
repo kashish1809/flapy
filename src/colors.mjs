@@ -32,7 +32,7 @@ export function validateColor(value, label, { allowTransparent = false } = {}) {
       : "";
     throw new Error(
       `Invalid color for ${label}: "${value}". ` +
-        `Use #rgb or #rrggbb${hint}. Example: --${label.replace(/\s+/g, "-")} "#ff6600"`
+      `Use #rgb or #rrggbb${hint}. Example: --${label.replace(/\s+/g, "-")} "#ff6600"`
     );
   }
 
@@ -56,7 +56,7 @@ export function validateLevelColors(value, label) {
   if (!Array.isArray(value) || value.length !== 5) {
     throw new Error(
       `${label} must be exactly 5 colors (comma-separated). ` +
-        `Example: --level-colors "#ebedf0,#9be9a8,#40c463,#30a14e,#216e39"`
+      `Example: --level-colors "#ebedf0,#9be9a8,#40c463,#30a14e,#216e39"`
     );
   }
   return value.map((c, i) => validateColor(c, `${label}[${i}]`));

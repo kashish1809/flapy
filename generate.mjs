@@ -6,6 +6,8 @@ import { parseArgs } from "node:util";
 
 import { generateFlappySvg } from "./src/flappy.mjs";
 import { resolveRange, toISORangeStrings, trimWeeks } from "./src/dateRange.mjs";
+import { validateColor, validateLevelColors } from "./src/colors.mjs";
+import { loadConfig, resolveColorsForTheme } from "./src/config.mjs";
 
 const GITHUB_API = "https://api.github.com/graphql";
 const DEFAULT_OUTPUT = "dist/flapy.svg";
@@ -32,6 +34,14 @@ Options:
       --to   <YYYY-MM-DD>  End of a custom date range (max 1 year from --from)
       --weeks <N>        Keep only the last N weekly columns (1–53)
                          Env fallback: FLAPY_WEEKS
+      --config <path>    JSON config file (default: flapy.config.json if present)
+
+  Color overrides (applied on top of the chosen theme):
+      --bird-color <color>     Main bird body color (#rgb or #rrggbb)
+      --pipe-color <color>     Pipe outline color
+      --bg <color>             Background color (also accepts "transparent")
+      --level-colors <c0,c1,c2,c3,c4>  Five contribution cell colors
+
   -h, --help             Show this help
 
   --year, --from/--to, and --weeks are mutually exclusive.
@@ -42,6 +52,9 @@ Examples:
   node generate.mjs octocat --year 2025
   node generate.mjs octocat --from 2025-03-01 --to 2025-08-31
   node generate.mjs octocat --weeks 26
+  node generate.mjs octocat --bird-color "#ff6600" --pipe-color "#8250df"
+  node generate.mjs octocat --bg transparent
+  node generate.mjs octocat --config my-config.json
 
 Environment:
   GH_TOKEN or GITHUB_TOKEN   Token that can query the GitHub GraphQL API
@@ -69,6 +82,33 @@ query($login: String!, $from: DateTime, $to: DateTime) {
 
 class UserError extends Error {}
 
+/**
+ * Parse color overrides from CLI flags. Returns a colors override object or null.
+ */
+function parseColorFlags(values) {
+  const colors = {};
+  let hasAny = false;
+
+  if (values["bird-color"] != null) {
+    colors.bird = validateColor(values["bird-color"], "bird-color");
+    hasAny = true;
+  }
+  if (values["pipe-color"] != null) {
+    colors.pipe = validateColor(values["pipe-color"], "pipe-color");
+    hasAny = true;
+  }
+  if (values["bg"] != null) {
+    colors.background = validateColor(values["bg"], "bg", { allowTransparent: true });
+    hasAny = true;
+  }
+  if (values["level-colors"] != null) {
+    colors.levels = validateLevelColors(values["level-colors"], "level-colors");
+    hasAny = true;
+  }
+
+  return hasAny ? colors : null;
+}
+
 function parseCli(argv) {
   let parsed;
   try {
@@ -84,6 +124,11 @@ function parseCli(argv) {
         from: { type: "string" },
         to: { type: "string" },
         weeks: { type: "string" },
+        config: { type: "string" },
+        "bird-color": { type: "string" },
+        "pipe-color": { type: "string" },
+        bg: { type: "string" },
+        "level-colors": { type: "string" },
         help: { type: "boolean", short: "h" },
       },
     });
@@ -94,27 +139,47 @@ function parseCli(argv) {
   const { values, positionals } = parsed;
   if (values.help) return { help: true };
 
-  const username = (positionals[0] ?? process.env.FLAPY_USERNAME ?? "").trim();
+  // Return raw parsed values for main() to merge with config
+  return { values, positionals };
+}
+
+/**
+ * Merge CLI, env, and config values with proper precedence.
+ * CLI flags > env vars > config file > defaults.
+ */
+function resolveOptions(cliValues, cliPositionals, config) {
+  const values = cliValues;
+
+  // Username: CLI > env > config
+  const username = (
+    cliPositionals[0] ??
+    process.env.FLAPY_USERNAME ??
+    config.username ??
+    ""
+  ).trim();
   if (!username) {
     throw new UserError(`Missing GitHub username.\n\n${USAGE}`);
   }
-  // GitHub usernames: letters, digits, single hyphens (bots may end in [bot]).
   if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\[bot\])?$/.test(username)) {
     throw new UserError(`"${username}" is not a valid GitHub username.`);
   }
 
-  const outputFile = values.output ?? positionals[1] ?? DEFAULT_OUTPUT;
-  const allThemes = values["all-themes"] ?? false;
+  // Output: CLI flag > CLI positional > config > default
+  const outputFile = values.output ?? cliPositionals[1] ?? config.output ?? DEFAULT_OUTPUT;
 
-  // Theme: CLI flag > env var > default "dark"
-  const themeRaw = values.theme ?? process.env.FLAPY_THEME ?? "dark";
+  // All themes: CLI flag > config > default
+  const allThemes = values["all-themes"] ?? config.allThemes ?? false;
+
+  // Theme: CLI flag > env var > config > default "dark"
+  const themeRaw = values.theme ?? process.env.FLAPY_THEME ?? config.theme ?? "dark";
   if (!VALID_THEMES.includes(themeRaw)) {
     throw new UserError(
       `Unknown theme "${themeRaw}". Valid themes are: ${VALID_THEMES.join(", ")}.`
     );
   }
 
-  let duration = DEFAULT_DURATION;
+  // Duration: CLI > config > default
+  let duration = config.duration ?? DEFAULT_DURATION;
   if (values.duration !== undefined) {
     duration = Number(values.duration);
     if (!Number.isFinite(duration) || duration <= 0) {
@@ -130,20 +195,39 @@ function parseCli(argv) {
     );
   }
 
-  // Date range: CLI flags > env vars
-  const yearRaw = values.year ?? process.env.FLAPY_YEAR ?? undefined;
-  const weeksRaw = values.weeks ?? process.env.FLAPY_WEEKS ?? undefined;
-  const fromRaw = values.from ?? undefined;
-  const toRaw = values.to ?? undefined;
+  // Date range: CLI flags > env vars > config
+  const hasCliRange =
+    values.year != null || values.from != null || values.to != null || values.weeks != null;
+  const hasEnvRange =
+    process.env.FLAPY_YEAR != null || process.env.FLAPY_WEEKS != null;
+
+  let yearRaw, fromRaw, toRaw, weeksRaw;
+  if (hasCliRange) {
+    yearRaw = values.year;
+    fromRaw = values.from;
+    toRaw = values.to;
+    weeksRaw = values.weeks;
+  } else if (hasEnvRange) {
+    yearRaw = process.env.FLAPY_YEAR;
+    weeksRaw = process.env.FLAPY_WEEKS;
+  } else {
+    yearRaw = config.year;
+    fromRaw = config.from;
+    toRaw = config.to;
+    weeksRaw = config.weeks;
+  }
 
   let range;
   try {
-    range = resolveRange({
-      year: yearRaw,
-      from: fromRaw,
-      to: toRaw,
-      weeks: weeksRaw,
-    });
+    range = resolveRange({ year: yearRaw, from: fromRaw, to: toRaw, weeks: weeksRaw });
+  } catch (error) {
+    throw new UserError(error.message);
+  }
+
+  // Colors: CLI flags > config (per-theme resolved later in main())
+  let cliColors;
+  try {
+    cliColors = parseColorFlags(values);
   } catch (error) {
     throw new UserError(error.message);
   }
@@ -158,6 +242,8 @@ function parseCli(argv) {
     rangeFrom: range.from,
     rangeTo: range.to,
     weeks: range.weeks,
+    cliColors,
+    configColors: config.colors ?? null,
   };
 }
 
@@ -281,14 +367,39 @@ async function writeFileSafely(file, contents) {
   }
 }
 
+/**
+ * Build the final colors override object for a specific theme.
+ * CLI colors override config colors.
+ */
+function buildColorsForTheme(cliColors, configColors, theme) {
+  const configForTheme = resolveColorsForTheme(configColors, theme);
+
+  if (!cliColors && !configForTheme) return undefined;
+
+  // CLI colors win over config colors (flat merge)
+  return { ...configForTheme, ...cliColors };
+}
+
 async function main() {
-  const cli = parseCli(process.argv.slice(2));
-  if (cli.help) {
+  const rawCli = parseCli(process.argv.slice(2));
+  if (rawCli.help) {
     console.log(USAGE);
     return;
   }
 
-  const { username, outputFile, duration, token, theme, allThemes, rangeFrom, rangeTo, weeks } = cli;
+  // Load config file
+  let config;
+  try {
+    config = await loadConfig(rawCli.values.config, process.cwd());
+  } catch (error) {
+    throw new UserError(error.message);
+  }
+
+  const opts = resolveOptions(rawCli.values, rawCli.positionals, config);
+  const {
+    username, outputFile, duration, token, theme, allThemes,
+    rangeFrom, rangeTo, weeks, cliColors, configColors,
+  } = opts;
 
   console.log(`Fetching GitHub contributions for ${username}...`);
   let columns = convertWeeksToColumns(
@@ -299,8 +410,11 @@ async function main() {
   columns = trimWeeks(columns, weeks);
 
   if (allThemes) {
-    const darkSvg = generateFlappySvg(columns, { duration, theme: "dark" });
-    const lightSvg = generateFlappySvg(columns, { duration, theme: "light" });
+    const darkColors = buildColorsForTheme(cliColors, configColors, "dark");
+    const lightColors = buildColorsForTheme(cliColors, configColors, "light");
+
+    const darkSvg = generateFlappySvg(columns, { duration, theme: "dark", colors: darkColors });
+    const lightSvg = generateFlappySvg(columns, { duration, theme: "light", colors: lightColors });
 
     const dir = path.dirname(outputFile);
     const darkFile = path.join(dir, "flapy-dark.svg");
@@ -310,8 +424,19 @@ async function main() {
     await writeFileSafely(lightFile, lightSvg);
 
     console.log(`Generated ${darkFile} and ${lightFile} successfully.`);
+  } else if (theme === "auto") {
+    const darkForAuto = buildColorsForTheme(cliColors, configColors, "dark");
+    const lightForAuto = buildColorsForTheme(cliColors, configColors, "light");
+    const hasAny = cliColors || darkForAuto || lightForAuto;
+    const autoColors = hasAny
+      ? { ...(cliColors ?? {}), dark: darkForAuto, light: lightForAuto }
+      : undefined;
+    const svg = generateFlappySvg(columns, { duration, theme, colors: autoColors });
+    await writeFileSafely(outputFile, svg);
+    console.log(`Generated ${outputFile} successfully.`);
   } else {
-    const svg = generateFlappySvg(columns, { duration, theme });
+    const colorsOverride = buildColorsForTheme(cliColors, configColors, theme);
+    const svg = generateFlappySvg(columns, { duration, theme, colors: colorsOverride });
     await writeFileSafely(outputFile, svg);
     console.log(`Generated ${outputFile} successfully.`);
   }
@@ -337,4 +462,13 @@ if (isEntryPoint) {
 }
 
 // Export for testing (only useful when imported, main() won't run).
-export { parseCli, convertWeeksToColumns, fetchContributions, UserError, QUERY };
+export {
+  parseCli,
+  resolveOptions,
+  convertWeeksToColumns,
+  fetchContributions,
+  buildColorsForTheme,
+  parseColorFlags,
+  UserError,
+  QUERY,
+};

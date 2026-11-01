@@ -1,0 +1,25 @@
+{
+  "username": "YOUR_GITHUB_USERNAME",
+  "output": "dist/flapy.svg",
+  "theme": "dark",
+  "duration": 14,
+  "allThemes": true,
+  "year": 2025,
+  "colors": {
+    "bird": "#ff6600",
+    "pipe": "#8250df",
+    "background": "#15181d",
+    "levels": ["#1c2127", "#063424", "#0b472a", "#176c34", "#04c449"],
+    "dark": {
+      "bird": "#f5a623",
+      "pipe": "#3ddc6b",
+      "background": "#15181d"
+    },
+    "light": {
+      "bird": "#e8912d",
+      "pipe": "#8250df",
+      "background": "#ffffff"
+    }
+  }
+}
+

@@ -6,6 +6,8 @@
 //   - A bird flies left -> right through the gaps (cosine-eased between gaps).
 //   - When the bird reaches a column / pipe, it tumbles down and fades out.
 
+import { mergeColorOverrides } from "./colors.mjs";
+
 const DEFAULTS = {
   rows: 7,
   cellSize: 11,
@@ -275,7 +277,9 @@ export function generateFlappySvg(columns, userOptions = {}) {
   }
 
   const isAuto = theme === "auto";
-  const colors = isAuto ? THEMES.dark : THEMES[theme];
+  const baseColors = isAuto ? THEMES.dark : THEMES[theme];
+  // Apply color overrides if provided
+  const colors = o.colors ? mergeColorOverrides(baseColors, o.colors) : baseColors;
   // idPrefix namespaces all CSS class names so multiple SVGs in one document
   // never collide. Defaults to "flapy-<theme>-" when a theme is set.
   const idPrefix = o.idPrefix ?? `flapy-${theme}-`;
@@ -432,12 +436,30 @@ export function generateFlappySvg(columns, userOptions = {}) {
     }
   });
 
-  const bgAttr = isAuto ? `class="${idPrefix}bg"` : `fill="${colors.background}"`;
-  const styleBlock = isAuto ? `\n  ${buildAutoStyle(THEMES.dark, THEMES.light, idPrefix)}` : "";
+  // For auto mode, apply overrides to both dark and light palettes
+  const autoColorsOverrides = o.colors ?? null;
+  const autoDark = autoColorsOverrides
+    ? mergeColorOverrides(THEMES.dark, autoColorsOverrides.dark ? { ...autoColorsOverrides, ...autoColorsOverrides.dark } : autoColorsOverrides)
+    : THEMES.dark;
+  const autoLight = autoColorsOverrides
+    ? mergeColorOverrides(THEMES.light, autoColorsOverrides.light ? { ...autoColorsOverrides, ...autoColorsOverrides.light } : autoColorsOverrides)
+    : THEMES.light;
+  const styleBlock = isAuto ? `\n  ${buildAutoStyle(autoDark, autoLight, idPrefix)}` : "";
   const birdPrefix = isAuto ? idPrefix : null;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="GitHub contribution graph played as Flappy Bird">${styleBlock}
-  <rect width="${width}" height="${height}" ${bgAttr}/>
+  const isTransparent = isAuto
+    ? (autoDark.background === "transparent" && autoLight.background === "transparent")
+    : colors.background === "transparent";
+  const bgAttr = isAuto
+    ? `class="${idPrefix}bg"`
+    : isTransparent
+      ? ""
+      : `fill="${colors.background}"`;
+  const bgRect = isTransparent
+    ? ""
+    : `\n  <rect width="${width}" height="${height}" ${bgAttr}/>`;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="GitHub contribution graph played as Flappy Bird">${styleBlock}${bgRect}
   ${base}
   ${pipeSvg}
   ${renderBird(vals.join(";"), tilts.join(";"), kts.join(";"), dur * P, colors, birdPrefix)}

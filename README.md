@@ -135,6 +135,116 @@ Valid values: 1–53. The data is fetched normally and then trimmed, so this doe
 
 When `--all-themes` is used, the date range applies to both generated files.
 
+## Custom colors
+
+All color options are optional. With none of them, output is identical to the defaults.
+
+### CLI flags
+
+```bash
+# Custom bird color (tail, wing, belly, beak derived automatically)
+GH_TOKEN="..." node generate.mjs YOUR_USERNAME --bird-color "#ff6600"
+
+# Custom pipe outline color
+GH_TOKEN="..." node generate.mjs YOUR_USERNAME --pipe-color "#8250df"
+
+# Transparent background (omits the background rect)
+GH_TOKEN="..." node generate.mjs YOUR_USERNAME --bg transparent
+
+# Custom contribution cell colors (exactly 5 values)
+GH_TOKEN="..." node generate.mjs YOUR_USERNAME --level-colors "#ebedf0,#9be9a8,#40c463,#30a14e,#216e39"
+
+# Combine multiple overrides
+GH_TOKEN="..." node generate.mjs YOUR_USERNAME --bird-color "#0088ff" --pipe-color "#ff4444" --bg "#0d1117"
+```
+
+Color values must be `#rgb` or `#rrggbb` (plus `transparent` for `--bg` only). Named colors, `url()`, and other CSS values are rejected for security.
+
+Overrides apply on top of the chosen theme. With `--all-themes`, the same overrides apply to both files.
+
+### Programmatic usage
+
+```js
+const svg = generateFlappySvg(columns, {
+  theme: "dark",
+  colors: { bird: "#ff6600", pipe: "#8250df", background: "transparent" },
+});
+```
+
+## Config file
+
+You can store all options in a JSON file instead of passing them on the command line.
+
+### Loading
+
+- `--config <path>` loads a specific file. If the file is missing, it's an error.
+- Without `--config`, flapy looks for `flapy.config.json` in the current directory. If it doesn't exist, it's silently ignored.
+
+### Supported keys
+
+```json
+{
+  "username": "YOUR_GITHUB_USERNAME",
+  "output": "dist/flapy.svg",
+  "theme": "dark",
+  "duration": 14,
+  "allThemes": true,
+  "year": 2025,
+  "from": "2025-03-01",
+  "to": "2025-08-31",
+  "weeks": 26,
+  "colors": {
+    "bird": "#ff6600",
+    "pipe": "#8250df",
+    "background": "#15181d",
+    "levels": ["#1c2127", "#063424", "#0b472a", "#176c34", "#04c449"]
+  }
+}
+```
+
+> JSON does not support comments. See `flapy.config.example.json` for a complete example with all keys.
+
+### Per-theme colors
+
+For different colors in dark and light mode, nest overrides under `dark` and `light` inside `colors`:
+
+```json
+{
+  "colors": {
+    "dark": {
+      "bird": "#f5a623",
+      "pipe": "#3ddc6b"
+    },
+    "light": {
+      "bird": "#e8912d",
+      "pipe": "#8250df"
+    }
+  }
+}
+```
+
+Flat color keys (outside `dark`/`light`) act as defaults. Per-theme keys override them.
+
+### Precedence
+
+From highest to lowest priority:
+
+1. **CLI flags** (`--bird-color`, `--theme`, etc.)
+2. **Environment variables** (`FLAPY_THEME`, `FLAPY_YEAR`, etc.)
+3. **Config file** (`flapy.config.json`)
+4. **Built-in defaults**
+
+### Validation
+
+- Unknown keys produce a warning but do not cause an error.
+- Invalid values (bad colors, invalid dates, etc.) produce a clear error with the file path.
+- All color values follow the same strict validation as the CLI flags.
+- Date range exclusivity rules apply to config values too.
+
+### Using the config file in GitHub Actions
+
+Commit `flapy.config.json` to your repository. The workflow will pick it up automatically. The username can stay in the `FLAPY_USERNAME` repository variable (it takes precedence over the config file).
+
 ## Add it to your profile README
 
 Once `dist/flapy-dark.svg` and `dist/flapy-light.svg` are committed to a repository (see the automation section below), embed them with:
@@ -173,7 +283,11 @@ If the token is missing or cannot read the requested user, the run fails with a 
 | --- | --- |
 | `generate.mjs` | CLI: fetches contributions from GitHub and writes the SVG |
 | `src/flappy.mjs` | SVG generator (`generateFlappySvg`) |
+| `src/colors.mjs` | Color validation, shade derivation, and palette merging |
+| `src/config.mjs` | Config file loading and validation |
+| `src/dateRange.mjs` | Date-range parsing and validation |
 | `regen-preview.mjs` | Builds the sample preview used by `npm run preview` |
+| `flapy.config.example.json` | Example config file with all supported keys |
 | `test/flappy.test.mjs` | Test suite |
 | `.github/workflows/flapy.yml` | Daily regeneration workflow |
 
