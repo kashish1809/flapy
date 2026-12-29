@@ -14,10 +14,10 @@ A bird flies left to right through pipes drawn over your real contribution grid.
 - Uses your real contribution levels, so the grid is yours
 - Pure SVG and CSS animation, no scripts, no external requests
 - Three pipe sets with different patterns (wave, stairs, zigzag, hump, random) that rotate each pass
-- Deterministic output: the same data produces the same SVG, so daily commits only change when your contributions do
+- Deterministic output: the same data produces the same SVG, so scheduled commits only change when your contributions do
 - Dark and light themes, plus an "auto" mode that follows the viewer's system preference
 - Zero dependencies, just Node.js
-- Optional GitHub Actions workflow to refresh the SVG daily
+- Optional GitHub Actions workflow to refresh the SVG weekly
 
 ## Quick start
 
@@ -268,7 +268,7 @@ This writes `preview.html` and preview SVGs for both themes under `dist/`. Open 
 
 ## Automate with GitHub Actions
 
-The workflow at `.github/workflows/flapy.yml` regenerates `dist/flapy-dark.svg` and `dist/flapy-light.svg` every day at midnight UTC and on demand.
+The workflow at `.github/workflows/flapy.yml` regenerates `dist/flapy-dark.svg` and `dist/flapy-light.svg` every Sunday at midnight UTC and on demand. Edit the `cron` line to change the schedule.
 
 1. **Add a repository variable** named `FLAPY_USERNAME` with the GitHub account to visualize. (Names starting with `GITHUB_` are reserved by GitHub, so that prefix cannot be used.)
 2. **Add a repository secret** named `CONTRIBUTIONS_TOKEN` containing your token.
@@ -289,7 +289,7 @@ If the token is missing or cannot read the requested user, the run fails with a 
 | `regen-preview.mjs` | Builds the sample preview used by `npm run preview` |
 | `flapy.config.example.json` | Example config file with all supported keys |
 | `test/flappy.test.mjs` | Test suite |
-| `.github/workflows/flapy.yml` | Daily regeneration workflow |
+| `.github/workflows/flapy.yml` | Weekly regeneration workflow |
 
 ## Customization
 
@@ -308,7 +308,7 @@ The generator exposes its settings through the options object passed to `generat
 
 Available pattern names: `wave`, `stairs`, `stairsDown`, `zigzag`, `hump`, `random`.
 
-To use options from the command line, edit the `generateFlappySvg(columns, { duration, theme })` call in `generate.mjs`.
+The CLI exposes `theme`, `duration`, colors, and the date range (see the flags above). The other options are only available when calling `generateFlappySvg` from code.
 
 ## Tests
 

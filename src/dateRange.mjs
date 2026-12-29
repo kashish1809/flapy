@@ -26,6 +26,11 @@ export function parseDate(str) {
   return date;
 }
 
+/** Format a UTC Date as YYYY-MM-DD. */
+function fmtDate(d) {
+  return d.toISOString().slice(0, 10);
+}
+
 /**
  * Return start-of-day and end-of-day ISO strings for a UTC Date.
  */
@@ -136,7 +141,7 @@ export function resolveRange({ year, from, to, weeks } = {}) {
     // from <= to
     if (fromDate > toDate) {
       throw new Error(
-        `--from (${from}) is after --to (${to}). The start date must be on or before the end date.`
+        `--from (${fmtDate(fromDate)}) is after --to (${fmtDate(toDate)}). The start date must be on or before the end date.`
       );
     }
 

@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { parseArgs } from "node:util";
+import { fileURLToPath } from "node:url";
 
 import { generateFlappySvg } from "./src/flappy.mjs";
 import { resolveRange, toISORangeStrings, trimWeeks } from "./src/dateRange.mjs";
@@ -448,7 +449,7 @@ async function main() {
 const isEntryPoint =
   process.argv[1] &&
   (await fs.realpath(process.argv[1]).catch(() => process.argv[1])) ===
-    (await fs.realpath(new URL(import.meta.url).pathname).catch(() => new URL(import.meta.url).pathname));
+    (await fs.realpath(fileURLToPath(import.meta.url)).catch(() => fileURLToPath(import.meta.url)));
 
 if (isEntryPoint) {
   main().catch((error) => {

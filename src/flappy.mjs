@@ -2,7 +2,7 @@
 //
 // Layout (matches preview.html):
 //   - Contribution grid, 11px cells on a 14px pitch, dark GitHub palette.
-//   - Pipes every 3rd column (3-row gap, the rest drawn in bright green).
+//   - A pipe every `pipeEvery` columns (default 4), with a 2-3 row gap.
 //   - A bird flies left -> right through the gaps (cosine-eased between gaps).
 //   - When the bird reaches a column / pipe, it tumbles down and fades out.
 
@@ -310,7 +310,7 @@ export function generateFlappySvg(columns, userOptions = {}) {
     const start = clamp((startX - x0) / travel, 0, 1);
     return {
       start,
-     end: Math.min(start + o.fallDuration / dur,1 - 2 * EPS * P),
+      end: Math.min(start + o.fallDuration / dur, 1 - 2 * EPS * P),
       dx: randIn(-9, 9),
       dy: randIn(27, 44),
       rot: randIn(-20, 20),
