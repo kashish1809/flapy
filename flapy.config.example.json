@@ -1,7 +1,9 @@
 {
   "username": "YOUR_GITHUB_USERNAME",
   "output": "dist/flapy.svg",
+  "mode": "game",
   "theme": "dark",
+  "crashEvery": 15,
   "duration": 14,
   "allThemes": true,
   "year": 2025,

@@ -6,6 +6,7 @@ import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
 
 import { generateFlappySvg } from "./src/flappy.mjs";
+import { generateGameSvg, GAME_THEMES } from "./src/game.mjs";
 import { resolveRange, toISORangeStrings, trimWeeks } from "./src/dateRange.mjs";
 import { validateColor, validateLevelColors } from "./src/colors.mjs";
 import { loadConfig, resolveColorsForTheme } from "./src/config.mjs";
@@ -13,7 +14,10 @@ import { loadConfig, resolveColorsForTheme } from "./src/config.mjs";
 const GITHUB_API = "https://api.github.com/graphql";
 const DEFAULT_OUTPUT = "dist/flapy.svg";
 const DEFAULT_DURATION = 14;
-const VALID_THEMES = ["dark", "light", "auto"];
+const CLASSIC_THEMES = ["dark", "light", "auto"];
+const VALID_MODES = ["game", "classic"];
+const DEFAULT_CRASH_EVERY = 15;
+const MAX_CRASH_EVERY = 100;
 const REQUEST_TIMEOUT_MS = 20_000;
 const MAX_ATTEMPTS = 3;
 
@@ -25,9 +29,18 @@ Arguments:
 
 Options:
   -o, --output <file>    Same as the output-file argument
-  -d, --duration <sec>   Seconds per full flight (default: ${DEFAULT_DURATION})
-  -t, --theme <theme>    Color theme: dark, light, or auto (default: dark)
+  -m, --mode <mode>      game (default): pillars built from your graph, a
+                         physics bird, score bar and occasional crash
+                         classic: the original tumbling-grid animation
+                         Env fallback: FLAPY_MODE
+  -t, --theme <theme>    Color theme (default: dark)
+                         game:    dark (= green), ocean, ember, violet, sakura,
+                                  mono, light, auto
+                         classic: dark, light, auto
                          Env fallback: FLAPY_THEME
+      --crash-every <N>  game: one flight in N ends in a crash
+                         (default: ${DEFAULT_CRASH_EVERY}, 0 = never, max ${MAX_CRASH_EVERY})
+  -d, --duration <sec>   classic: seconds per full flight (default: ${DEFAULT_DURATION})
       --all-themes       Write dist/flapy-dark.svg and dist/flapy-light.svg
       --year <YYYY>      Show that calendar year (2005 – current year)
                          Env fallback: FLAPY_YEAR
@@ -39,7 +52,7 @@ Options:
 
   Color overrides (applied on top of the chosen theme):
       --bird-color <color>     Main bird body color (#rgb or #rrggbb)
-      --pipe-color <color>     Pipe outline color
+      --pipe-color <color>     classic: pipe outline color; game: score bar color
       --bg <color>             Background color (also accepts "transparent")
       --level-colors <c0,c1,c2,c3,c4>  Five contribution cell colors
 
@@ -50,6 +63,9 @@ Options:
   If only --to is given, --from defaults to to − 1 year.
 
 Examples:
+  node generate.mjs octocat --theme ocean
+  node generate.mjs octocat --crash-every 0
+  node generate.mjs octocat --mode classic
   node generate.mjs octocat --year 2025
   node generate.mjs octocat --from 2025-03-01 --to 2025-08-31
   node generate.mjs octocat --weeks 26
@@ -59,6 +75,7 @@ Examples:
 
 Environment:
   GH_TOKEN or GITHUB_TOKEN   Token that can query the GitHub GraphQL API
+  FLAPY_MODE                 Default mode when --mode is not specified
   FLAPY_THEME                Default theme when --theme is not specified
   FLAPY_YEAR                 Default --year when the flag is not specified
   FLAPY_WEEKS                Default --weeks when the flag is not specified
@@ -82,6 +99,12 @@ query($login: String!, $from: DateTime, $to: DateTime) {
 `;
 
 class UserError extends Error {}
+
+// Read an env var, treating unset, empty, or whitespace-only values as absent.
+function env(name) {
+  const v = process.env[name];
+  return v != null && v.trim() !== "" ? v.trim() : undefined;
+}
 
 /**
  * Parse color overrides from CLI flags. Returns a colors override object or null.
@@ -118,6 +141,8 @@ function parseCli(argv) {
       allowPositionals: true,
       options: {
         output: { type: "string", short: "o" },
+        mode: { type: "string", short: "m" },
+        "crash-every": { type: "string" },
         duration: { type: "string", short: "d" },
         theme: { type: "string", short: "t" },
         "all-themes": { type: "boolean" },
@@ -154,7 +179,7 @@ function resolveOptions(cliValues, cliPositionals, config) {
   // Username: CLI > env > config
   const username = (
     cliPositionals[0] ??
-    process.env.FLAPY_USERNAME ??
+    env("FLAPY_USERNAME") ??
     config.username ??
     ""
   ).trim();
@@ -171,12 +196,32 @@ function resolveOptions(cliValues, cliPositionals, config) {
   // All themes: CLI flag > config > default
   const allThemes = values["all-themes"] ?? config.allThemes ?? false;
 
+  // Mode: CLI flag > env var > config > default "game"
+  const mode = values.mode ?? env("FLAPY_MODE") ?? config.mode ?? "game";
+  if (!VALID_MODES.includes(mode)) {
+    throw new UserError(`Unknown mode "${mode}". Valid modes are: ${VALID_MODES.join(", ")}.`);
+  }
+
   // Theme: CLI flag > env var > config > default "dark"
-  const themeRaw = values.theme ?? process.env.FLAPY_THEME ?? config.theme ?? "dark";
-  if (!VALID_THEMES.includes(themeRaw)) {
+  const themeRaw = values.theme ?? env("FLAPY_THEME") ?? config.theme ?? "dark";
+  const validThemes = mode === "classic" ? CLASSIC_THEMES : GAME_THEMES;
+  if (!validThemes.includes(themeRaw)) {
+    const hint = GAME_THEMES.includes(themeRaw) ? ` "${themeRaw}" is only available in game mode.` : "";
     throw new UserError(
-      `Unknown theme "${themeRaw}". Valid themes are: ${VALID_THEMES.join(", ")}.`
+      `Unknown theme "${themeRaw}" for ${mode} mode. Valid themes are: ${validThemes.join(", ")}.${hint}`
     );
+  }
+
+  // Crash frequency (game mode): CLI > config > default
+  let crashEvery = config.crashEvery ?? DEFAULT_CRASH_EVERY;
+  if (values["crash-every"] !== undefined) {
+    const raw = values["crash-every"].trim();
+    crashEvery = /^\d+$/.test(raw) ? Number(raw) : NaN;
+    if (!Number.isInteger(crashEvery) || crashEvery > MAX_CRASH_EVERY) {
+      throw new UserError(
+        `--crash-every must be a whole number from 0 to ${MAX_CRASH_EVERY}, got "${values["crash-every"]}".`
+      );
+    }
   }
 
   // Duration: CLI > config > default
@@ -200,7 +245,7 @@ function resolveOptions(cliValues, cliPositionals, config) {
   const hasCliRange =
     values.year != null || values.from != null || values.to != null || values.weeks != null;
   const hasEnvRange =
-    process.env.FLAPY_YEAR != null || process.env.FLAPY_WEEKS != null;
+    env("FLAPY_YEAR") != null || env("FLAPY_WEEKS") != null;
 
   let yearRaw, fromRaw, toRaw, weeksRaw;
   if (hasCliRange) {
@@ -209,8 +254,8 @@ function resolveOptions(cliValues, cliPositionals, config) {
     toRaw = values.to;
     weeksRaw = values.weeks;
   } else if (hasEnvRange) {
-    yearRaw = process.env.FLAPY_YEAR;
-    weeksRaw = process.env.FLAPY_WEEKS;
+    yearRaw = env("FLAPY_YEAR");
+    weeksRaw = env("FLAPY_WEEKS");
   } else {
     yearRaw = config.year;
     fromRaw = config.from;
@@ -238,6 +283,8 @@ function resolveOptions(cliValues, cliPositionals, config) {
     outputFile,
     duration,
     token,
+    mode,
+    crashEvery,
     theme: themeRaw,
     allThemes,
     rangeFrom: range.from,
@@ -373,12 +420,43 @@ async function writeFileSafely(file, contents) {
  * CLI colors override config colors.
  */
 function buildColorsForTheme(cliColors, configColors, theme) {
-  const configForTheme = resolveColorsForTheme(configColors, theme);
+  // Game palettes (ocean, ember, ...) are dark themes: they use colors.dark.
+  const variant = theme === "light" ? "light" : "dark";
+  const configForTheme = resolveColorsForTheme(configColors, variant);
 
   if (!cliColors && !configForTheme) return undefined;
 
   // CLI colors win over config colors (flat merge)
   return { ...configForTheme, ...cliColors };
+}
+
+/**
+ * Render every SVG a run produces. Returns [{ file, svg }].
+ * With allThemes: a dark and a light file next to outputFile. In game mode
+ * the dark file uses the chosen palette when one is named (e.g. ocean).
+ */
+function renderOutputs(columns, opts) {
+  const { mode, theme, allThemes, duration, crashEvery, outputFile, cliColors, configColors } = opts;
+  const render = (t, colors) =>
+    mode === "classic"
+      ? generateFlappySvg(columns, { duration, theme: t, colors })
+      : generateGameSvg(columns, { theme: t, colors, crashEvery });
+  const colorsFor = (t) => {
+    if (t !== "auto") return buildColorsForTheme(cliColors, configColors, t);
+    const dark = buildColorsForTheme(cliColors, configColors, "dark");
+    const light = buildColorsForTheme(cliColors, configColors, "light");
+    return cliColors || dark || light ? { ...(cliColors ?? {}), dark, light } : undefined;
+  };
+
+  if (allThemes) {
+    const darkTheme = mode === "game" && theme !== "light" && theme !== "auto" ? theme : "dark";
+    const dir = path.dirname(outputFile);
+    return [
+      { file: path.join(dir, "flapy-dark.svg"), svg: render(darkTheme, colorsFor(darkTheme)) },
+      { file: path.join(dir, "flapy-light.svg"), svg: render("light", colorsFor("light")) },
+    ];
+  }
+  return [{ file: outputFile, svg: render(theme, colorsFor(theme)) }];
 }
 
 async function main() {
@@ -397,10 +475,10 @@ async function main() {
   }
 
   const opts = resolveOptions(rawCli.values, rawCli.positionals, config);
-  const {
-    username, outputFile, duration, token, theme, allThemes,
-    rangeFrom, rangeTo, weeks, cliColors, configColors,
-  } = opts;
+  const { username, token, rangeFrom, rangeTo, weeks, mode, duration } = opts;
+  if (mode === "game" && rawCli.values.duration !== undefined) {
+    console.warn(`Note: --duration only applies to --mode classic; game mode times itself (${duration}s ignored).`);
+  }
 
   console.log(`Fetching GitHub contributions for ${username}...`);
   let columns = convertWeeksToColumns(
@@ -410,38 +488,9 @@ async function main() {
   // --weeks: trim to last N columns after fetching
   columns = trimWeeks(columns, weeks);
 
-  if (allThemes) {
-    const darkColors = buildColorsForTheme(cliColors, configColors, "dark");
-    const lightColors = buildColorsForTheme(cliColors, configColors, "light");
-
-    const darkSvg = generateFlappySvg(columns, { duration, theme: "dark", colors: darkColors });
-    const lightSvg = generateFlappySvg(columns, { duration, theme: "light", colors: lightColors });
-
-    const dir = path.dirname(outputFile);
-    const darkFile = path.join(dir, "flapy-dark.svg");
-    const lightFile = path.join(dir, "flapy-light.svg");
-
-    await writeFileSafely(darkFile, darkSvg);
-    await writeFileSafely(lightFile, lightSvg);
-
-    console.log(`Generated ${darkFile} and ${lightFile} successfully.`);
-  } else if (theme === "auto") {
-    const darkForAuto = buildColorsForTheme(cliColors, configColors, "dark");
-    const lightForAuto = buildColorsForTheme(cliColors, configColors, "light");
-    const hasAny = cliColors || darkForAuto || lightForAuto;
-    const autoColors = hasAny
-      ? { ...(cliColors ?? {}), dark: darkForAuto, light: lightForAuto }
-      : undefined;
-    const svg = generateFlappySvg(columns, { duration, theme, colors: autoColors });
-    await writeFileSafely(outputFile, svg);
-    console.log(`Generated ${outputFile} successfully.`);
-  } else {
-    const colorsOverride = buildColorsForTheme(cliColors, configColors, theme);
-    const svg = generateFlappySvg(columns, { duration, theme, colors: colorsOverride });
-    await writeFileSafely(outputFile, svg);
-    console.log(`Generated ${outputFile} successfully.`);
-  }
-
+  const outputs = renderOutputs(columns, opts);
+  for (const { file, svg } of outputs) await writeFileSafely(file, svg);
+  console.log(`Generated ${outputs.map((o) => o.file).join(" and ")} successfully.`);
   console.log(`Processed ${columns.length} contribution columns.`);
 }
 
@@ -469,6 +518,7 @@ export {
   convertWeeksToColumns,
   fetchContributions,
   buildColorsForTheme,
+  renderOutputs,
   parseColorFlags,
   UserError,
   QUERY,

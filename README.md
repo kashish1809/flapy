@@ -2,7 +2,9 @@
 
 Turn your GitHub contribution graph into an animated Flappy Bird game.
 
-A bird flies left to right through pipes drawn over your real contribution grid. When it reaches the end of a pass, the cells tumble away and the next set of pipes begins. The output is a single self-contained `.svg` with no JavaScript, so it works anywhere GitHub renders images, including your profile README.
+Your contribution grid breaks apart and rebuilds itself into pillars made of your own blocks. A bird then flaps through the gaps the way a player would, tapping up and falling between taps, while a score bar fills toward a finish flag. Every so often the player slips: the bird clips a pillar, falls, and it's game over. Then the grid reforms and the next round begins.
+
+The output is a single self-contained `.svg` with no JavaScript, so it works anywhere GitHub renders images, including your profile README.
 
 <p align="center">
   <img alt="Flapy: a Flappy Bird animation over a GitHub contribution graph" src="dist/flapy-dark.svg#gh-dark-mode-only" width="725">
@@ -11,11 +13,14 @@ A bird flies left to right through pipes drawn over your real contribution grid.
 
 ## Features
 
-- Uses your real contribution levels, so the grid is yours
+- Uses your real contribution levels: the pillars are built from your own blocks, busiest days first
+- A bird with tap-and-fall physics that always clears the gaps, except when it doesn't
+- One flight in 15 (configurable) ends in a crash at a random pillar, with a GAME OVER card showing the score
+- Score counter and finishing bar along the bottom
+- Six color palettes on a black background (green, ocean, ember, violet, sakura, mono), plus light and auto
 - Pure SVG and CSS animation, no scripts, no external requests
-- Three pipe sets with different patterns (wave, stairs, zigzag, hump, random) that rotate each pass
 - Deterministic output: the same data produces the same SVG, so scheduled commits only change when your contributions do
-- Dark and light themes, plus an "auto" mode that follows the viewer's system preference
+- The original tumbling-grid animation is still available as `--mode classic`
 - Zero dependencies, just Node.js
 - Optional GitHub Actions workflow to refresh the SVG weekly
 
@@ -42,15 +47,58 @@ GH_TOKEN="your_token_here" node generate.mjs YOUR_GITHUB_USERNAME path/to/output
 
 > Never commit your token or paste it into source code. Use an environment variable, or a local `.env` file that is git-ignored. The project does not load `.env` files automatically.
 
+## Modes
+
+| Mode | What it shows |
+| --- | --- |
+| `game` (default) | The grid breaks apart and rebuilds into pillars, a physics-driven bird flies through them with a score bar, and one flight in 15 ends in a crash |
+| `classic` | The original animation: pipes drawn over the grid, cells tumble away behind the bird |
+
+```bash
+GH_TOKEN="..." node generate.mjs YOUR_USERNAME --mode classic
+```
+
+You can also set `FLAPY_MODE` or `"mode"` in the config file.
+
+### How one round of game mode plays
+
+1. Your contribution graph is shown as GitHub draws it.
+2. Every block shakes loose and scatters.
+3. Blocks fly into pillars, left to right, using your busiest days first. The rest of the grid dims.
+4. The bird flies through. Gravity pulls it down and it taps up in time for each gap.
+5. Each pillar crumbles once the bird is past it, then the grid reforms and the next pillar pattern begins.
+
+### Crashes
+
+SVG animations can't roll dice, so the crash schedule is baked into the file. In each block of `crashEvery` flights (default 15), exactly one flight crashes. Which flight, which pillar (any score, including 0) and which mistake (a missed tap, or one tap too many) are picked from a seed derived from your contribution data. So the crashes move around whenever your graph changes. One SVG holds 4 such blocks before it repeats.
+
+```bash
+# Crash more often
+GH_TOKEN="..." node generate.mjs YOUR_USERNAME --crash-every 5
+
+# Never crash
+GH_TOKEN="..." node generate.mjs YOUR_USERNAME --crash-every 0
+```
+
+Valid values are 0 to 100. `--duration` only applies to classic mode: game mode sets its own timing so the bird can always physically make each gap.
+
+### File size
+
+A game-mode SVG is around 650 KB, because every block carries its own animation. It is mostly repeated text: GitHub serves SVGs gzipped, so viewers download about 35 KB, and git stores it compressed too.
+
 ## Themes
 
-Flapy supports **dark**, **light**, and **auto** color themes.
-
-| Theme | Description |
-| --- | --- |
-| `dark` (default) | Dark background, green contribution cells |
-| `light` | White background, GitHub-like light green cells |
-| `auto` | Embeds a CSS `@media (prefers-color-scheme)` block so the SVG adapts to the viewer's system setting |
+| Theme | Modes | Description |
+| --- | --- | --- |
+| `dark` (default) | both | Game: same as `green`. Classic: dark background, green cells |
+| `green` | game | Black background, GitHub greens, orange bird |
+| `ocean` | game | Black background, blues, yellow bird |
+| `ember` | game | Black background, oranges, blue bird |
+| `violet` | game | Black background, purples, orange bird |
+| `sakura` | game | Black background, pinks, cyan bird |
+| `mono` | game | Black background, greys, red bird |
+| `light` | both | White background, GitHub-like light green cells |
+| `auto` | both | Embeds a CSS `@media (prefers-color-scheme)` block so the SVG adapts to the viewer's system setting |
 
 ### CLI usage
 
@@ -62,7 +110,7 @@ GH_TOKEN="..." node generate.mjs YOUR_USERNAME -t light
 GH_TOKEN="..." node generate.mjs YOUR_USERNAME --all-themes
 ```
 
-The `--all-themes` flag writes `dist/flapy-dark.svg` and `dist/flapy-light.svg` in one run.
+The `--all-themes` flag writes `dist/flapy-dark.svg` and `dist/flapy-light.svg` in one run. In game mode, if you also pass a palette such as `--theme ocean`, the dark file uses that palette.
 
 You can also set the `FLAPY_THEME` environment variable as a fallback when `--theme` is not specified.
 
@@ -88,9 +136,11 @@ GH_TOKEN="..." node generate.mjs YOUR_USERNAME -t auto -o dist/flapy-auto.svg
 ### Programmatic usage
 
 ```js
+import { generateGameSvg } from "./src/game.mjs";
 import { generateFlappySvg } from "./src/flappy.mjs";
 
-const svg = generateFlappySvg(columns, { theme: "light" });
+const game = generateGameSvg(columns, { theme: "ocean", crashEvery: 15 });
+const classic = generateFlappySvg(columns, { theme: "light" });
 ```
 
 ## Date range
@@ -145,7 +195,7 @@ All color options are optional. With none of them, output is identical to the de
 # Custom bird color (tail, wing, belly, beak derived automatically)
 GH_TOKEN="..." node generate.mjs YOUR_USERNAME --bird-color "#ff6600"
 
-# Custom pipe outline color
+# Custom pipe color (classic: pipe outline; game: score bar)
 GH_TOKEN="..." node generate.mjs YOUR_USERNAME --pipe-color "#8250df"
 
 # Transparent background (omits the background rect)
@@ -160,7 +210,7 @@ GH_TOKEN="..." node generate.mjs YOUR_USERNAME --bird-color "#0088ff" --pipe-col
 
 Color values must be `#rgb` or `#rrggbb` (plus `transparent` for `--bg` only). Named colors, `url()`, and other CSS values are rejected for security.
 
-Overrides apply on top of the chosen theme. With `--all-themes`, the same overrides apply to both files.
+Overrides apply on top of the chosen theme. With `--all-themes`, the same overrides apply to both files. In game mode the score bar uses the brightest level color unless `--pipe-color` is set.
 
 ### Programmatic usage
 
@@ -186,7 +236,9 @@ You can store all options in a JSON file instead of passing them on the command 
 {
   "username": "YOUR_GITHUB_USERNAME",
   "output": "dist/flapy.svg",
+  "mode": "game",
   "theme": "dark",
+  "crashEvery": 15,
   "duration": 14,
   "allThemes": true,
   "year": 2025,
@@ -206,7 +258,7 @@ You can store all options in a JSON file instead of passing them on the command 
 
 ### Per-theme colors
 
-For different colors in dark and light mode, nest overrides under `dark` and `light` inside `colors`:
+For different colors in dark and light mode, nest overrides under `dark` and `light` inside `colors`. The dark game palettes (`green`, `ocean`, `ember`, `violet`, `sakura`, `mono`) use the `dark` overrides:
 
 ```json
 {
@@ -282,18 +334,36 @@ If the token is missing or cannot read the requested user, the run fails with a 
 | Path | Purpose |
 | --- | --- |
 | `generate.mjs` | CLI: fetches contributions from GitHub and writes the SVG |
-| `src/flappy.mjs` | SVG generator (`generateFlappySvg`) |
+| `src/game.mjs` | Game mode generator (`generateGameSvg`): pillars, bird physics, crashes, score bar, themes |
+| `src/flappy.mjs` | Classic mode generator (`generateFlappySvg`) |
 | `src/colors.mjs` | Color validation, shade derivation, and palette merging |
 | `src/config.mjs` | Config file loading and validation |
 | `src/dateRange.mjs` | Date-range parsing and validation |
 | `regen-preview.mjs` | Builds the sample preview used by `npm run preview` |
 | `flapy.config.example.json` | Example config file with all supported keys |
-| `test/flappy.test.mjs` | Test suite |
+| `test/flappy.test.mjs` | Tests for classic mode, the CLI, config, colors and date ranges |
+| `test/game.test.mjs` | Tests for game mode: every grid width, theme, crash case and animation timing |
 | `.github/workflows/flapy.yml` | Weekly regeneration workflow |
 
 ## Customization
 
-The generator exposes its settings through the options object passed to `generateFlappySvg(columns, options)`. Defaults live at the top of `src/flappy.mjs`:
+### Game mode
+
+`generateGameSvg(columns, options)` in `src/game.mjs`:
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `theme` | `"dark"` | Any theme from the table above |
+| `colors` | none | `{ bird, pipe, background, levels }`, plus `{ dark, light }` for `auto` |
+| `crashEvery` | `15` | One flight in N crashes; `0` = never |
+| `seed` | hash of the data | Seed for the crash schedule and block motion |
+| `idPrefix` | `"fg-<theme>-"` | Prefix for CSS classes and ids, so several SVGs can share one page |
+
+Pillar spacing, gap size and the bird physics are constants at the top of `src/game.mjs`. The tests check that the bird clears every gap at every grid width, so run `npm test` after changing them.
+
+### Classic mode
+
+The classic generator exposes its settings through the options object passed to `generateFlappySvg(columns, options)`. Defaults live at the top of `src/flappy.mjs`:
 
 | Option | Default | Meaning |
 | --- | --- | --- |

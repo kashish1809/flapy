@@ -6,11 +6,14 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { validateColor, validateLevelColors } from "./colors.mjs";
 import { resolveRange } from "./dateRange.mjs";
+import { GAME_THEMES } from "./game.mjs";
 
 const KNOWN_KEYS = new Set([
   "username",
   "output",
+  "mode",
   "theme",
+  "crashEvery",
   "duration",
   "year",
   "from",
@@ -29,7 +32,10 @@ const KNOWN_COLOR_KEYS = new Set([
   "light",
 ]);
 
-const VALID_THEMES = ["dark", "light", "auto"];
+// Classic mode accepts dark/light/auto; game mode adds named palettes.
+// Whether a theme fits the chosen mode is checked when options are resolved.
+const VALID_THEMES = [...new Set(["dark", "light", "auto", ...GAME_THEMES])];
+const VALID_MODES = ["game", "classic"];
 
 /**
  * Load and validate a flapy config file.
@@ -115,6 +121,24 @@ function validateConfig(data, filePath) {
       );
     }
     config.output = data.output.trim();
+  }
+
+  if (data.mode != null) {
+    if (!VALID_MODES.includes(data.mode)) {
+      throw new Error(
+        `Invalid "mode" in ${filePath}: ${JSON.stringify(data.mode)}. Valid modes are: ${VALID_MODES.join(", ")}.`
+      );
+    }
+    config.mode = data.mode;
+  }
+
+  if (data.crashEvery != null) {
+    if (!Number.isInteger(data.crashEvery) || data.crashEvery < 0 || data.crashEvery > 100) {
+      throw new Error(
+        `Invalid "crashEvery" in ${filePath}: must be a whole number from 0 to 100, got ${JSON.stringify(data.crashEvery)}.`
+      );
+    }
+    config.crashEvery = data.crashEvery;
   }
 
   if (data.theme != null) {

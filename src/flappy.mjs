@@ -92,7 +92,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const f = (n, d = 2) => Number(n.toFixed(d)).toString();
 
 /** Small deterministic PRNG so output only changes when the data does. */
-function mulberry32(seed) {
+export function mulberry32(seed) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -118,7 +118,7 @@ function getLevel(value) {
  * columns: array of columns, each an array of `rows` entries.
  * An entry of null/undefined means "no cell" (e.g. days that don't exist yet).
  */
-function normalizeColumns(columns, rows) {
+export function normalizeColumns(columns, rows) {
   if (!Array.isArray(columns)) return [];
   return columns.map((col) =>
     Array.from({ length: rows }, (_, r) =>

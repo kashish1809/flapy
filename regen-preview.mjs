@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { generateFlappySvg } from "./src/flappy.mjs";
+import { generateGameSvg } from "./src/game.mjs";
 import { loadConfig, resolveColorsForTheme } from "./src/config.mjs";
 
 // Resolve paths from this file so it works from any working directory.
@@ -38,8 +39,16 @@ try {
 const darkColors = resolveColorsForTheme(config.colors ?? null, "dark");
 const lightColors = resolveColorsForTheme(config.colors ?? null, "light");
 
-const darkSvg = generateFlappySvg(columns, { duration: 14, theme: "dark", colors: darkColors });
-const lightSvg = generateFlappySvg(columns, { duration: 14, theme: "light", colors: lightColors });
+// Same mode and dark palette the real run would use.
+const mode = config.mode ?? "game";
+const render = (theme, colors) =>
+  mode === "classic"
+    ? generateFlappySvg(columns, { duration: config.duration ?? 14, theme, colors })
+    : generateGameSvg(columns, { theme, colors, crashEvery: config.crashEvery ?? 15 });
+const darkTheme =
+  mode === "game" && config.theme && !["light", "auto"].includes(config.theme) ? config.theme : "dark";
+const darkSvg = render(darkTheme, darkColors);
+const lightSvg = render("light", lightColors);
 
 // Also write standalone SVG files for external use.
 await fs.mkdir(distDir, { recursive: true });
