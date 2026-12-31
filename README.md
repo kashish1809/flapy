@@ -20,7 +20,7 @@ The output is a single self-contained `.svg` with no JavaScript, so it works any
 - Six color palettes on GitHub's dark background `#0d1117` (green, ocean, ember, violet, sakura, mono), plus light and auto
 - Pure SVG and CSS animation, no scripts, no external requests
 - Deterministic output: the same data produces the same SVG, so scheduled commits only change when your contributions do
-- A calmer layout is available as `--mode classic`: the grid sits in a scrolling night (or day) sky while pipes slide in over it
+- A calmer layout is available as `--mode classic`: the grid stays put while see-through pipes slide in over it
 - Zero dependencies, just Node.js
 - Optional GitHub Actions workflow to refresh the SVG weekly
 
@@ -52,7 +52,7 @@ GH_TOKEN="your_token_here" node generate.mjs YOUR_GITHUB_USERNAME path/to/output
 | Mode | What it shows |
 | --- | --- |
 | `game` (default) | The grid breaks apart and rebuilds into pillars, a physics-driven bird flies through them with a score bar, and one flight in 15 ends in a crash |
-| `classic` | The grid sits in a sky scene: a starry night (dark) or a cloudy day (light), with two layers of hills scrolling behind it. Shaded pipes slide in from the edges ahead of the bird and out behind it, and the cells it flies over light up in a trail. Setting a background colour (`--bg`) swaps the scene for that flat colour |
+| `classic` | Your contribution cells stay on screen on GitHub's background (empty days are left out, so it blends in). See-through pipes slide in from the edges ahead of the bird and out behind it, and the cells it flies over light up in a trail |
 
 ```bash
 GH_TOKEN="..." node generate.mjs YOUR_USERNAME --mode classic
@@ -90,7 +90,7 @@ A game-mode SVG is around 650 KB, because every block carries its own animation.
 
 | Theme | Modes | Description |
 | --- | --- | --- |
-| `dark` (default) | both | Game: same as `green`. Classic: starry night sky, green cells, blue pipes |
+| `dark` (default) | both | Game: same as `green`. Classic: GitHub dark background, green cells, blue pipes |
 | `green` | game | GitHub dark background, GitHub greens, orange bird |
 | `ocean` | game | GitHub dark background, blues, yellow bird |
 | `ember` | game | GitHub dark background, oranges, blue bird |
