@@ -64,7 +64,7 @@ You can also set `FLAPY_MODE` or `"mode"` in the config file.
 
 1. Your contribution graph is shown as GitHub draws it.
 2. Every block shakes loose and scatters.
-3. Blocks fly into pillars, left to right, using your busiest days first. The rest of the grid dims.
+3. Blocks fly into pillars, left to right, using your busiest days first. The rest of the grid fades out.
 4. The bird flies through. Gravity pulls it down and it taps up in time for each gap.
 5. Each pillar crumbles once the bird is past it, then the grid reforms and the next pillar pattern begins.
 

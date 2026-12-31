@@ -3,7 +3,7 @@
 // Each pass of the animation:
 //   1. The contribution grid is shown as-is.
 //   2. Every block shakes loose and scatters.
-//   3. Blocks fly into pillars (busiest days first); the rest of the grid dims.
+//   3. Blocks fly into pillars (busiest days first); the rest of the grid fades out.
 //   4. A bird with tap-and-fall physics flies through the pillar gaps while a
 //      score counter and a finishing bar track its progress.
 //   5. Pillars crumble once the bird is past, and the grid reforms.
@@ -70,7 +70,7 @@ const T = {
 };
 
 const HUD = 22; // height of the score strip under the grid
-const DIM = 0.07; // opacity of blocks that are not part of a pillar
+const DIM = 0; // blocks that are not part of a pillar vanish during the flight
 const CRASH_BLOCKS_MIN = 4; // crash blocks baked into one SVG (more = more variety)
 const MAX_CRASH_EVERY = 100;
 
