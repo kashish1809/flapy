@@ -96,7 +96,7 @@ const bird = (body, dark, belly, beak) => ({
   birdGlint: "#ffffff",
 });
 const onBlack = (levels, birdColors) => ({
-  background: "#000000",
+  background: "#0d1117", // GitHub's dark page colour, so the graph blends in
   text: "#e6edf3",
   levels,
   ...birdColors,
@@ -302,12 +302,14 @@ export function simulateFlight(pillars, timing, crashAt = -1, mistake = "drop") 
 
 // ---- colours ---------------------------------------------------------------
 
-/** Resolve one palette with overrides; `bar` follows levels[4] unless pipe is set. */
+/** Resolve one palette with overrides; `bar` is a deep palette shade unless pipe is set. */
 function resolvePalette(base, overrides) {
   const merged = mergeColorOverrides(base, overrides ?? null);
   return {
     ...merged,
-    bar: overrides?.pipe ? merged.pipe : merged.levels[4],
+    // flat progress bar in a deep shade of the palette, unless pipe is set:
+    // level 1 is the deep shade on dark grounds, level 3 on white
+    bar: overrides?.pipe ? merged.pipe : merged.levels[base === PALETTES.light ? 3 : 1],
     // the GAME OVER card dims the scene with the background colour
     overlay: merged.background === "transparent" ? base.background : merged.background,
   };
@@ -558,34 +560,25 @@ export function generateGameSvg(columns, options = {}) {
   // ---- HUD: score + finishing bar ----
   const showHud = W >= 60;
   const SH = showHud ? H + HUD : H;
-  const showLabel = W >= 200;
-  const scoreX = showLabel ? 62 : 14;
-  const BX = scoreX + 12;
-  const BW = W - BX - 22;
+  // flat bar from the grid's left edge; the live score sits at the right end
+  const scoreX = W; // right-aligned number
+  const BX = 0;
+  const BW = W - 24;
   const showBar = BW >= 20;
-  const BY = H + 10;
+  const BY = H + 9;
+  const BAR_H = 8;
   const maxScore = pillarCount;
 
   // one <text> per score value, each shown only while the score equals it
   const scoreSvg = (events, dur) =>
     Array.from({ length: maxScore + 1 }, (_, v) => {
       const steps = events.map((e) => [e.t, e.v === v ? 1 : 0]);
-      return `<text x="${scoreX}" y="${H + 16}" text-anchor="end" class="${p}tx ${p}sc" opacity="0">${v}${stepOpacity(steps, dur)}</text>`;
+      return `<text x="${scoreX}" y="${H + 17}" text-anchor="end" class="${p}tx ${p}sc" opacity="0">${v}${stepOpacity(steps, dur)}</text>`;
     }).join("");
   const barSvg = (points, dur) =>
     showBar
-      ? `<rect x="${BX}" y="${BY}" width="0" height="5" rx="2.5" class="${p}bar">${linearAttr("width", points.map(([t, w]) => [t, f(w, 1)]), dur)}</rect>`
+      ? `<rect x="${BX}" y="${BY}" width="0" height="${BAR_H}" class="${p}bar">${linearAttr("width", points.map(([t, w]) => [t, f(w, 1)]), dur)}</rect>`
       : "";
-  const flag = (x) => {
-    let out = `<rect x="${x}" y="${H + 4}" width="1.2" height="14" class="${p}tx"/>`;
-    for (let r = 0; r < 3; r++) {
-      for (let c = 0; c < 4; c++) {
-        out += `<rect x="${f(x + 1.2 + c * 2.5, 1)}" y="${f(H + 4 + r * 2.5, 1)}" width="2.5" height="2.5" class="${(r + c) % 2 ? `${p}l0` : `${p}tx`}"/>`;
-      }
-    }
-    return out;
-  };
-
   let hudLayer = "";
   if (showHud) {
     const scoreEvents = [];
@@ -598,9 +591,7 @@ export function generateGameSvg(columns, options = {}) {
     });
     fill.push([TOTAL, 0]);
     hudLayer =
-      (showLabel ? `<text x="0" y="${H + 16}" class="${p}tx ${p}lb">SCORE</text>` : "") +
-      (showBar ? `<rect x="${BX}" y="${BY}" width="${BW}" height="5" rx="2.5" class="${p}l0"/>${flag(BX + BW + 6)}` : "") +
-      `\n<g>${crashVisibility(false)}${scoreSvg(scoreEvents, TOTAL)}${barSvg(fill, TOTAL)}</g>`;
+      `<g>${crashVisibility(false)}${scoreSvg(scoreEvents, TOTAL)}${barSvg(fill, TOTAL)}</g>`;
   }
 
   // ---- crash layers: frozen HUD, hit flash, GAME OVER card ----
@@ -637,8 +628,7 @@ export function generateGameSvg(columns, options = {}) {
   const css = [
     paletteCss(main, p),
     lightAuto ? `@media (prefers-color-scheme: light){\n${paletteCss(lightAuto, p)}\n}` : "",
-    `.${p}lb{font:700 10px ${MONO};letter-spacing:1px;opacity:.7}`,
-    `.${p}sc{font:700 13px ${MONO}}`,
+    `.${p}sc{font:700 11px ${MONO};opacity:.6}`,
     `.${p}go{font:800 ${goSize}px ${MONO};letter-spacing:${f(goSize / 9, 1)}px}`,
     `.${p}sub{font:600 ${subSize}px ${MONO};opacity:.85}`,
   ]

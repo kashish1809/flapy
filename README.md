@@ -2,7 +2,7 @@
 
 Turn your GitHub contribution graph into an animated Flappy Bird game.
 
-Your contribution grid breaks apart and rebuilds itself into pillars made of your own blocks. A bird then flaps through the gaps the way a player would, tapping up and falling between taps, while a score bar fills toward a finish flag. Every so often the player slips: the bird clips a pillar, falls, and it's game over. Then the grid reforms and the next round begins.
+Your contribution grid breaks apart and rebuilds itself into pillars made of your own blocks. A bird then flaps through the gaps the way a player would, tapping up and falling between taps, while a score bar fills along the bottom. Every so often the player slips: the bird clips a pillar, falls, and it's game over. Then the grid reforms and the next round begins.
 
 The output is a single self-contained `.svg` with no JavaScript, so it works anywhere GitHub renders images, including your profile README.
 
@@ -16,8 +16,8 @@ The output is a single self-contained `.svg` with no JavaScript, so it works any
 - Uses your real contribution levels: the pillars are built from your own blocks, busiest days first
 - A bird with tap-and-fall physics that always clears the gaps, except when it doesn't
 - One flight in 15 (configurable) ends in a crash at a random pillar, with a GAME OVER card showing the score
-- Score counter and finishing bar along the bottom
-- Six color palettes on a black background (green, ocean, ember, violet, sakura, mono), plus light and auto
+- Flat score bar along the bottom, with the score shown small at its right end
+- Six color palettes on GitHub's dark background `#0d1117` (green, ocean, ember, violet, sakura, mono), plus light and auto
 - Pure SVG and CSS animation, no scripts, no external requests
 - Deterministic output: the same data produces the same SVG, so scheduled commits only change when your contributions do
 - The original tumbling-grid animation is still available as `--mode classic`
@@ -91,12 +91,12 @@ A game-mode SVG is around 650 KB, because every block carries its own animation.
 | Theme | Modes | Description |
 | --- | --- | --- |
 | `dark` (default) | both | Game: same as `green`. Classic: dark background, green cells |
-| `green` | game | Black background, GitHub greens, orange bird |
-| `ocean` | game | Black background, blues, yellow bird |
-| `ember` | game | Black background, oranges, blue bird |
-| `violet` | game | Black background, purples, orange bird |
-| `sakura` | game | Black background, pinks, cyan bird |
-| `mono` | game | Black background, greys, red bird |
+| `green` | game | GitHub dark background, GitHub greens, orange bird |
+| `ocean` | game | GitHub dark background, blues, yellow bird |
+| `ember` | game | GitHub dark background, oranges, blue bird |
+| `violet` | game | GitHub dark background, purples, orange bird |
+| `sakura` | game | GitHub dark background, pinks, cyan bird |
+| `mono` | game | GitHub dark background, greys, red bird |
 | `light` | both | White background, GitHub-like light green cells |
 | `auto` | both | Embeds a CSS `@media (prefers-color-scheme)` block so the SVG adapts to the viewer's system setting |
 
@@ -210,7 +210,7 @@ GH_TOKEN="..." node generate.mjs YOUR_USERNAME --bird-color "#0088ff" --pipe-col
 
 Color values must be `#rgb` or `#rrggbb` (plus `transparent` for `--bg` only). Named colors, `url()`, and other CSS values are rejected for security.
 
-Overrides apply on top of the chosen theme. With `--all-themes`, the same overrides apply to both files. In game mode the score bar uses the brightest level color unless `--pipe-color` is set.
+Overrides apply on top of the chosen theme. With `--all-themes`, the same overrides apply to both files. In game mode the score bar uses the deepest non-empty level color (level 1) unless `--pipe-color` is set.
 
 ### Programmatic usage
 

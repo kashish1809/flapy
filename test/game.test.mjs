@@ -251,14 +251,14 @@ test('game: each palette puts its own colours in the CSS', () => {
     const svg = generateGameSvg(sampleColumns(20), { theme });
     assert.match(svg, new RegExp(`\\.fg-${theme}-l4\\{fill:${l4}\\}`), theme);
   }
-  assert.match(generateGameSvg(sampleColumns(20), { theme: 'ocean' }), /\.fg-ocean-bg\{fill:#000000\}/);
+  assert.match(generateGameSvg(sampleColumns(20), { theme: 'ocean' }), /\.fg-ocean-bg\{fill:#0d1117\}/);
   assert.match(generateGameSvg(sampleColumns(20), { theme: 'light' }), /\.fg-light-bg\{fill:#ffffff\}/);
 });
 
 test('game: auto theme switches palettes with prefers-color-scheme', () => {
   const svg = generateGameSvg(sampleColumns(20), { theme: 'auto' });
   assert.match(svg, /@media \(prefers-color-scheme: light\)\{[\s\S]*\.fg-auto-bg\{fill:#ffffff\}/);
-  assert.match(svg, /\.fg-auto-bg\{fill:#000000\}/);
+  assert.match(svg, /\.fg-auto-bg\{fill:#0d1117\}/);
 });
 
 test('game: unknown theme throws a clear error', () => {
@@ -273,15 +273,15 @@ test('game: colour overrides apply, and pipe colours the score bar', () => {
   assert.match(svg, /\.fg-ocean-bb\{fill:#ff6600\}/);
   assert.match(svg, /\.fg-ocean-bar\{fill:#8250df\}/);
   assert.match(svg, /\.fg-ocean-l4\{fill:#000005\}/);
-  // without a pipe override the bar follows the brightest level
+  // without a pipe override the bar uses the palette's deep shade (level 1)
   const plain = generateGameSvg(sampleColumns(20), { theme: 'ocean', colors: { levels: ['#000001', '#000002', '#000003', '#000004', '#000005'] } });
-  assert.match(plain, /\.fg-ocean-bar\{fill:#000005\}/);
+  assert.match(plain, /\.fg-ocean-bar\{fill:#000002\}/);
 });
 
 test('game: transparent background drops the background rect but keeps the GAME OVER dimmer', () => {
   const svg = generateGameSvg(sampleColumns(20), { colors: { background: 'transparent' } });
   assert.doesNotMatch(svg, /class="fg-dark-bg"/);
-  assert.match(svg, /\.fg-dark-ov\{fill:#000000\}/);
+  assert.match(svg, /\.fg-dark-ov\{fill:#0d1117\}/);
 });
 
 test('game: per-theme overrides in auto mode', () => {
@@ -316,10 +316,14 @@ test('game: idPrefix must be a safe CSS identifier', () => {
 
 // ---- score bar ------------------------------------------------------------
 
-test('game: score strip shows SCORE, a bar and a finish flag on a full grid', () => {
+test('game: score strip is a flat bar plus the number, with no label, track or flag', () => {
   const svg = generateGameSvg(sampleColumns(53));
-  assert.match(svg, />SCORE</);
-  assert.match(svg, /class="fg-dark-bar"/);
+  assert.doesNotMatch(svg, /SCORE/);
+  assert.match(svg, /<rect x="0" y="104" width="0" height="8" class="fg-dark-bar">/);
+  assert.doesNotMatch(svg, /class="fg-dark-bar"[^>]*\srx=/); // square corners
+  assert.equal(countOf(svg, /width="2.5" height="2.5"/g), 0); // no flag squares
+  assert.match(svg, /\.fg-dark-bar\{fill:#0e4429\}/);
+  assert.match(generateGameSvg(sampleColumns(53), { theme: 'light' }), /\.fg-light-bar\{fill:#30a14e\}/);
   const pillars = buildPillars(53, 0).length;
   // one text per possible score, in the normal HUD and each crash HUD
   assert.equal(countOf(svg, /class="fg-dark-tx fg-dark-sc"/g), (pillars + 1) * 5);

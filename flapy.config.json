@@ -2,8 +2,6 @@
   "theme": "dark",
   "duration": 14,
   "colors": {
-    "bird": "#ff6600",
-    "pipe": "#8250df"
+    "bird": "#ff6600"
   }
 }
-
