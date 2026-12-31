@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>flapy: try it with any GitHub user</title>
+<meta name="description" content="Type a GitHub username and watch their contribution graph break into pillars for a flapping bird. Pick a theme and download the SVG.">
+<style>
+  :root { color-scheme: dark; --bg: #0d1117; --panel: #161b22; --line: #30363d; --ink: #e6edf3; --muted: #8d96a0; --accent: #39d353; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 48px 16px 64px; }
+  h1 { font-size: clamp(32px, 6vw, 48px); line-height: 1.05; margin: 0 0 8px; }
+  p { color: var(--muted); margin: 0 0 24px; max-width: 64ch; }
+  form { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  input, select, button { font: inherit; font-size: 16px; min-height: 44px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 0 14px; }
+  input { flex: 1 1 220px; }
+  button { cursor: pointer; font-weight: 600; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #04260f; }
+  button:disabled { opacity: .5; cursor: default; }
+  input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid #f5a623; outline-offset: 2px; }
+  #status { min-height: 1.6em; font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+  #status.error { color: #ff7b72; }
+  .stage { border: 1px solid var(--line); border-radius: 10px; padding: 20px; background: var(--bg); transition: background .2s; }
+  .stage.light { background: #ffffff; }
+  .stage svg { display: block; width: 100%; height: auto; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; margin: 16px 0 32px; }
+  label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; }
+  h2 { font-size: 20px; margin: 0 0 8px; }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow-x: auto; font-size: 13px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  small { color: var(--muted); font-size: 13px; }
+  a { color: #58a6ff; }
+  @media (prefers-reduced-motion: reduce) { .stage { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>flapy</h1>
+  <p>Type any GitHub username. Their contribution graph breaks apart into pillars, a bird flaps through the gaps, and one flight in every few ends in a crash.</p>
+
+  <form id="form">
+    <input id="user" name="user" placeholder="GitHub username, e.g. octocat" autocomplete="off" spellcheck="false" aria-label="GitHub username" required>
+    <button class="primary" id="go" type="submit">Generate</button>
+    <button id="sample" type="button">Sample data</button>
+  </form>
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <div class="stage" id="stage"></div>
+
+  <div class="controls">
+    <label>Mode
+      <select id="mode">
+        <option value="game">game</option>
+        <option value="classic">classic</option>
+      </select>
+    </label>
+    <label>Theme
+      <select id="theme"></select>
+    </label>
+    <label>Crash
+      <select id="crash">
+        <option value="5">1 in 5 flights</option>
+        <option value="15" selected>1 in 15 flights</option>
+        <option value="30">1 in 30 flights</option>
+        <option value="0">never</option>
+      </select>
+    </label>
+    <div class="actions">
+      <button id="jump" type="button">Jump to next crash</button>
+      <button id="restart" type="button">Restart</button>
+      <button id="download" type="button">Download SVG</button>
+    </div>
+  </div>
+
+  <h2>Put it on your profile</h2>
+  <p>Generate the SVG on a schedule with the flapy workflow, then embed it in your profile README:</p>
+  <pre><code id="snippet"></code></pre>
+  <small>Contribution levels for the preview come from the public <a href="https://github.com/grubersjoe/github-contributions-api">github-contributions-api</a>. The real workflow reads them straight from GitHub.</small>
+</main>
+
+<script type="module">
+import { generateGameSvg, GAME_THEMES } from "./src/game.mjs";
+import { generateFlappySvg } from "./src/flappy.mjs";
+
+const $ = (id) => document.getElementById(id);
+const form = $("form"), userInput = $("user"), statusEl = $("status"), stage = $("stage");
+const modeSel = $("mode"), themeSel = $("theme"), crashSel = $("crash");
+const CLASSIC_THEMES = ["dark", "light", "auto"];
+const USERNAME = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
+
+let columns = null;   // current grid: week columns of 7 levels (or null)
+let label = "sample";  // who the grid belongs to
+let svgText = "";
+
+function setStatus(text, isError = false) {
+  statusEl.textContent = text;
+  statusEl.classList.toggle("error", isError);
+}
+
+function fillThemes() {
+  const list = modeSel.value === "classic" ? CLASSIC_THEMES : GAME_THEMES.filter((t) => t !== "green");
+  const keep = list.includes(themeSel.value) ? themeSel.value : "dark";
+  themeSel.replaceChildren(...list.map((t) => new Option(t, t, false, t === keep)));
+  crashSel.disabled = modeSel.value === "classic";
+}
+
+/** Daily contributions (oldest first) -> week columns, each day placed by weekday. */
+function toColumns(days) {
+  const cols = [];
+  let col = null;
+  for (const day of days) {
+    const weekday = new Date(`${day.date}T00:00:00Z`).getUTCDay();
+    if (!col || weekday === 0) {
+      col = Array(7).fill(null);
+      cols.push(col);
+    }
+    col[weekday] = Number(day.level) || 0;
+  }
+  return cols;
+}
+
+function sampleColumns() {
+  let s = 42;
+  const next = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+  return Array.from({ length: 53 }, () =>
+    Array.from({ length: 7 }, () => {
+      const r = next();
+      return r < 0.35 ? 0 : r < 0.6 ? 1 : r < 0.8 ? 2 : r < 0.93 ? 3 : 4;
+    })
+  );
+}
+
+function render() {
+  if (!columns) return;
+  const theme = themeSel.value;
+  try {
+    svgText = modeSel.value === "classic"
+      ? generateFlappySvg(columns, { theme })
+      : generateGameSvg(columns, { theme, crashEvery: Number(crashSel.value) });
+  } catch (err) {
+    setStatus(`Could not draw the graph: ${err.message}`, true);
+    return;
+  }
+  // the SVG is built locally from numbers only; no user text is inserted into it
+  stage.innerHTML = svgText;
+  stage.classList.toggle("light", theme === "light" || (theme === "auto" && matchMedia("(prefers-color-scheme: light)").matches));
+  const hasCrash = modeSel.value === "game" && /GAME OVER/.test(svgText);
+  $("jump").disabled = !hasCrash;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) stage.querySelector("svg")?.pauseAnimations();
+  updateSnippet();
+}
+
+function updateSnippet() {
+  const theme = themeSel.value;
+  const flags = [];
+  if (modeSel.value === "classic") flags.push("--mode classic");
+  if (theme !== "dark") flags.push(`--theme ${theme}`);
+  if (modeSel.value === "game" && crashSel.value !== "15") flags.push(`--crash-every ${crashSel.value}`);
+  const who = label === "sample" ? "YOUR_USERNAME" : label;
+  $("snippet").textContent =
+    `# generate both theme files\nnode generate.mjs ${who} --all-themes${flags.length ? " " + flags.join(" ") : ""}\n\n` +
+    `<!-- profile README -->\n![flapy](dist/flapy-dark.svg#gh-dark-mode-only)\n![flapy](dist/flapy-light.svg#gh-light-mode-only)`;
+}
+
+async function load(user) {
+  if (!USERNAME.test(user)) {
+    setStatus(`"${user}" is not a valid GitHub username.`, true);
+    return;
+  }
+  $("go").disabled = true;
+  setStatus(`Fetching contributions for ${user}...`);
+  try {
+    const res = await fetch(`https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(user)}?y=last`);
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !Array.isArray(data?.contributions)) {
+      throw new Error(res.status === 404 ? `GitHub user "${user}" was not found.` : (data?.error || `request failed (HTTP ${res.status})`));
+    }
+    const days = data.contributions.slice().sort((a, b) => a.date.localeCompare(b.date));
+    columns = toColumns(days);
+    label = user;
+    const total = data.total?.lastYear ?? days.reduce((n, d) => n + (Number(d.count) || 0), 0);
+    setStatus(`${user}: ${total} contributions in the last year.`);
+    history.replaceState(null, "", `#${user}`);
+    render();
+  } catch (err) {
+    setStatus(err.message.startsWith("GitHub user") ? err.message : `Could not load ${user}: ${err.message}`, true);
+  } finally {
+    $("go").disabled = false;
+  }
+}
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  load(userInput.value.trim());
+});
+$("sample").addEventListener("click", () => {
+  columns = sampleColumns();
+  label = "sample";
+  setStatus("Sample data.");
+  render();
+});
+modeSel.addEventListener("change", () => { fillThemes(); render(); });
+themeSel.addEventListener("change", render);
+crashSel.addEventListener("change", render);
+$("restart").addEventListener("click", () => stage.querySelector("svg")?.setCurrentTime(0));
+
+// Each GAME OVER card fades in on its own animation; its second keyTime is when.
+$("jump").addEventListener("click", () => {
+  const svg = stage.querySelector("svg");
+  if (!svg) return;
+  const times = [...svg.querySelectorAll("text")]
+    .filter((t) => t.textContent === "GAME OVER")
+    .map((t) => {
+      const a = t.parentNode.querySelector(":scope > animate");
+      return Number(a.getAttribute("keyTimes").split(";")[1]) * parseFloat(a.getAttribute("dur"));
+    })
+    .sort((a, b) => a - b);
+  if (!times.length) return;
+  const cycle = parseFloat(svg.querySelector(":scope > g > animate")?.getAttribute("dur")) || Infinity;
+  const now = svg.getCurrentTime() % cycle;
+  const next = times.find((t) => t - 3 > now + 0.5) ?? times[0];
+  svg.unpauseAnimations();
+  svg.setCurrentTime(Math.max(0, next - 3));
+});
+
+$("download").addEventListener("click", () => {
+  if (!svgText) return;
+  const url = URL.createObjectURL(new Blob([svgText], { type: "image/svg+xml" }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: `flapy-${label}-${themeSel.value}.svg` });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+fillThemes();
+const fromHash = decodeURIComponent(location.hash.slice(1));
+if (USERNAME.test(fromHash)) {
+  userInput.value = fromHash;
+  load(fromHash);
+} else {
+  $("sample").click();
+}
+</script>
+</body>
+</html>

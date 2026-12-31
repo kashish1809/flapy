@@ -308,6 +308,18 @@ Once `dist/flapy-dark.svg` and `dist/flapy-light.svg` are committed to a reposit
 
 Use the `raw.githubusercontent.com` URL so the animation is served as an image and keeps playing.
 
+## Try it in the browser
+
+**Live: https://kashish1809.github.io/flapy/** (published by `.github/workflows/pages.yml` whenever `site/` or `src/` changes).
+
+`site/index.html` is a try-it page: type any GitHub username and watch their graph play, switch mode, theme and crash rate, and download the SVG. Run it locally with:
+
+```bash
+npm run site
+```
+
+Then open http://localhost:8080 (set `PORT` to change it). The page loads public contribution levels from [github-contributions-api](https://github.com/grubersjoe/github-contributions-api), so it needs no token. It also has a sample-data button that works offline.
+
 ## Preview without a token
 
 Generate a sample using deterministic placeholder data:
@@ -339,6 +351,9 @@ If the token is missing or cannot read the requested user, the run fails with a 
 | `src/colors.mjs` | Color validation, shade derivation, and palette merging |
 | `src/config.mjs` | Config file loading and validation |
 | `src/dateRange.mjs` | Date-range parsing and validation |
+| `site/index.html` | Try-it page: any username, live preview, theme picker, SVG download |
+| `.github/workflows/pages.yml` | Publishes the try-it page to GitHub Pages |
+| `serve-site.mjs` | Local server for the try-it page (`npm run site`) |
 | `regen-preview.mjs` | Builds the sample preview used by `npm run preview` |
 | `flapy.config.example.json` | Example config file with all supported keys |
 | `test/flappy.test.mjs` | Tests for classic mode, the CLI, config, colors and date ranges |
