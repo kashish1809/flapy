@@ -1,10 +1,15 @@
-// Flappy contribution graph generator.
+// Classic mode generator.
 //
-// Layout (matches preview.html):
-//   - Contribution grid, 11px cells on a 14px pitch, dark GitHub palette.
-//   - A pipe every `pipeEvery` columns (default 4), with a 2-3 row gap.
-//   - A bird flies left -> right through the gaps (cosine-eased between gaps).
-//   - When the bird reaches a column / pipe, it tumbles down and fades out.
+// The contribution grid stays on screen the whole time; the game is played
+// on top of it:
+//   - Flappy-style pipes (a body plus a wider lip at the gap) slide in from
+//     the top and bottom edges just before the bird reaches them and slide
+//     back out once it is past. They are tinted and see-through, so the
+//     contribution cells underneath stay readable.
+//   - The bird glides left -> right, flying level through each gap and
+//     easing between gaps.
+//   - Each contribution cell the bird flies over lights up for a moment.
+// Each pass (`duration` seconds) uses the next pipe set, then it loops.
 
 import { mergeColorOverrides } from "./colors.mjs";
 
@@ -14,15 +19,15 @@ const DEFAULTS = {
   cellGap: 3,
 
   duration: 14, // seconds for one full flight
-  pipeEvery: 4, // a pipe every N columns (needs room for the bird to swoop)
-  pipeOffset: 1, // first pipe column index
+  pipeEvery: 6, // a pipe every N columns (room for the bird to swoop)
+  pipeOffset: 2, // first pipe column index
   gapRows: 3, // height of the pipe gap, in rows
-  fallDuration: 0.6, // seconds a cell group takes to tumble away
+  maxStep: 2, // max gap change (rows) between neighbouring pipes
   seed: 1809, // deterministic randomness => stable daily diffs
 
-  // Pole sets. Each pass of the bird (`duration` seconds) uses the next set,
+  // Pipe sets. Each pass of the bird (`duration` seconds) uses the next set,
   // then it loops back to the first. Within a set, `patterns` are cycled
-  // `patternLength` poles at a time.
+  // `patternLength` pipes at a time.
   // Pattern names: "wave", "stairs", "stairsDown", "zigzag", "hump", "random"
   sets: [
     { patterns: ["wave", "stairs", "zigzag"], patternLength: 5, gapRows: 3 },
@@ -33,9 +38,9 @@ const DEFAULTS = {
 
 const THEMES = {
   dark: {
-    background: "#15181d",
-    levels: ["#1c2127", "#063424", "#0b472a", "#176c34", "#04c449"],
-    pipe: "#3ddc6b",
+    background: "#0d1117", // GitHub's dark page colour, so the SVG blends in
+    levels: ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"],
+    pipe: "#58a6ff",
 
     birdTail: "#c9790a",
     birdBody: "#f5a623",
@@ -88,8 +93,16 @@ const LEVEL_NAMES = {
   FOURTH_QUARTILE: 4,
 };
 
+// Pipe geometry around the 11px cell column it stands on.
+const PIPE = { body: 2, lip: 4, lipH: 6, over: 6 }; // side overhangs, lip height, edge overshoot
+// Bird extents from its centre (px): beak, tail, body half-width, half-height.
+const BIRD = { beak: 13, tail: 15, body: 9.4, half: 7.3 };
+
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const f = (n, d = 2) => Number(n.toFixed(d)).toString();
+const f = (n, d = 2) => {
+  const s = Number(n.toFixed(d)).toString();
+  return s === "-0" ? "0" : s;
+};
 
 /** Small deterministic PRNG so output only changes when the data does. */
 export function mulberry32(seed) {
@@ -127,138 +140,71 @@ export function normalizeColumns(columns, rows) {
   );
 }
 
-// ---- rendering helpers that use CSS classes for auto mode ----
-
-// For dark/light: inline fill. For auto: CSS class referencing a custom property.
-const rect = (x, y, size, fill, lvlClass) =>
-  lvlClass
-    ? `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="2.5" class="${lvlClass}"/>`
-    : `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="2.5" fill="${fill}"/>`;
-
-const pipeRect = (x, y, size, fill, stroke, lvlClass, pipeClass) =>
-  pipeClass
-    ? `<rect x="${x + 1.5}" y="${y + 1.5}" width="${size - 3}" height="${size - 3}" rx="2" class="${lvlClass} ${pipeClass}"/>`
-    : `<rect x="${x + 1.5}" y="${y + 1.5}" width="${size - 3}" height="${size - 3}" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
-
-// Bird extents from its centre (px): beak, tail, and body half-width.
-const BIRD = { beak: 13, tail: 15, body: 9.4 };
-
-const EPS = 0.0001; // keyTime width of an instant "reset" between passes
-
 /**
- * One group of cells animated across the whole multi-pass timeline.
- *
- * `passes` has one entry per pass (set):
- *   null              -> group is hidden during that pass
- *   {start, end, ...} -> group is visible, tumbles away between start..end
- *                        (fractions of that single pass) and resets at the
- *                        beginning of the next pass.
+ * keyTimes/values for one animation from [{ t, v }] (t in seconds, 0..dur).
+ * Throws on a timeline that runs backwards, because browsers silently drop
+ * such animations and the element freezes.
  */
-function tumbleGroup({ cells, pivotX, pivotY, passes, dur }) {
-  const P = passes.length;
-  const frames = []; // {t, dx, dy, rot, op}
-  const push = (t, st) => frames.push({ t: clamp(t, 0, 1), ...st });
-  const rest = { dx: 0, dy: 0, rot: 0, op: 1 };
-  const hidden = { dx: 0, dy: 0, rot: 0, op: 0 };
-
-  passes.forEach((ps, p) => {
-    const t0 = p / P;
-    const t1 = (p + 1) / P;
-    if (!ps) {
-      push(t0, hidden);
-      push(p < P - 1 ? t1 - EPS : t1, hidden);
-      return;
+function timeline(frames, dur) {
+  const digits = clamp(Math.ceil(Math.log10(dur / 0.002)), 4, 8);
+  for (let i = 1; i < frames.length; i++) {
+    if (frames[i].t < frames[i - 1].t - 1e-9) {
+      throw new Error(`flapy classic: keyTimes go backwards (${frames[i - 1].t} > ${frames[i].t})`);
     }
-    const gone = { dx: ps.dx, dy: ps.dy, rot: ps.rot, op: 0 };
-    push(t0, rest);
-    push(t0 + ps.start / P, rest);
-    push(t0 + ps.end / P, gone);
-    push(p < P - 1 ? t1 - EPS : t1, gone);
-  });
-
-  const kt = frames.map((fr) => f(fr.t, 5)).join(";");
-  const tr = frames.map((fr) => `${f(fr.dx, 1)} ${f(fr.dy, 1)}`).join(";");
-  const ro = frames
-    .map((fr) => `${f(fr.rot, 1)} ${f(pivotX, 1)} ${f(pivotY, 1)}`)
-    .join(";");
-  const op = frames.map((fr) => fr.op).join(";");
-  const total = dur * P;
-
-  return `
-    <g>
-      ${cells}
-      <animateTransform attributeName="transform" type="translate" additive="sum"
-        values="${tr}" keyTimes="${kt}" dur="${total}s" repeatCount="indefinite"/>
-      <animateTransform attributeName="transform" type="rotate" additive="sum"
-        values="${ro}" keyTimes="${kt}" dur="${total}s" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="${op}"
-        keyTimes="${kt}" dur="${total}s" repeatCount="indefinite"/>
-    </g>`;
+  }
+  if (Math.abs(frames[0].t) > 1e-9 || Math.abs(frames[frames.length - 1].t - dur) > 1e-6) {
+    throw new Error("flapy classic: timeline must span its whole duration");
+  }
+  return {
+    keyTimes: frames.map((x) => f(clamp(x.t / dur, 0, 1), digits)).join(";"),
+    values: frames.map((x) => x.v).join(";"),
+  };
 }
 
 /** The bird, drawn around (0,0), facing right. Wing flaps on its own. */
-function renderBird(pathValues, tiltValues, keyTimes, dur, colors, prefix) {
-  const birdMarkup = prefix
-    ? `<polygon points="-8.4,0 -15,-3.3 -15,3.3" class="${prefix}bird-tail"/>
-        <ellipse cx="0" cy="0" rx="9.35" ry="7.29" class="${prefix}bird-body"/>
-        <ellipse cx="0.47" cy="2.8" rx="6.08" ry="3.93" class="${prefix}bird-belly"/>
-        <path d="M -0.94 0 Q 0.94 -8.42 -6.54 -7.48 Q -4.68 -0.94 -0.94 0 Z" class="${prefix}bird-wing">
-          <animateTransform attributeName="transform" type="rotate"
-            values="10 -0.94 0;-50 -0.94 0;10 -0.94 0" dur="0.35s" repeatCount="indefinite"/>
-        </path>
-        <polygon points="7.95,-1.12 12.62,0 7.95,1.68" class="${prefix}bird-beak"/>
-        <circle cx="4.21" cy="-2.06" r="1.59" class="${prefix}bird-eye"/>
-        <circle cx="4.68" cy="-2.52" r="0.47" class="${prefix}bird-glint"/>`
-    : `<polygon points="-8.4,0 -15,-3.3 -15,3.3" fill="${colors.birdTail}"/>
-        <ellipse cx="0" cy="0" rx="9.35" ry="7.29" fill="${colors.birdBody}"/>
-        <ellipse cx="0.47" cy="2.8" rx="6.08" ry="3.93" fill="${colors.birdBelly}"/>
-        <path d="M -0.94 0 Q 0.94 -8.42 -6.54 -7.48 Q -4.68 -0.94 -0.94 0 Z" fill="${colors.birdWing}">
-          <animateTransform attributeName="transform" type="rotate"
-            values="10 -0.94 0;-50 -0.94 0;10 -0.94 0" dur="0.35s" repeatCount="indefinite"/>
-        </path>
-        <polygon points="7.95,-1.12 12.62,0 7.95,1.68" fill="${colors.birdBeak}"/>
-        <circle cx="4.21" cy="-2.06" r="1.59" fill="${colors.birdEye}"/>
-        <circle cx="4.68" cy="-2.52" r="0.47" fill="${colors.birdGlint}"/>`;
-
+function renderBird(tl, tilts, vis, dur, colors, prefix) {
+  const part = (name, color) => (prefix ? `class="${prefix}bird-${name}"` : `fill="${color}"`);
+  const a = `keyTimes="${tl.keyTimes}" dur="${f(dur, 3)}s" repeatCount="indefinite"`;
   return `
+  <g>
+    <animate attributeName="opacity" calcMode="discrete" values="${vis.values}" keyTimes="${vis.keyTimes}" dur="${f(dur, 3)}s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="${tl.values}" ${a}/>
     <g>
-      <animateTransform attributeName="transform" type="translate"
-        values="${pathValues}"
-        keyTimes="${keyTimes}" dur="${dur}s"
-        repeatCount="indefinite" calcMode="linear"/>
-      <g>
+      <animateTransform attributeName="transform" type="rotate" values="${tilts}" ${a}/>
+      <polygon points="-8.4,0 -15,-3.3 -15,3.3" ${part("tail", colors.birdTail)}/>
+      <ellipse cx="0" cy="0" rx="9.35" ry="7.29" ${part("body", colors.birdBody)}/>
+      <ellipse cx="0.47" cy="2.8" rx="6.08" ry="3.93" ${part("belly", colors.birdBelly)}/>
+      <path d="M -0.94 0 Q 0.94 -8.42 -6.54 -7.48 Q -4.68 -0.94 -0.94 0 Z" ${part("wing", colors.birdWing)}>
         <animateTransform attributeName="transform" type="rotate"
-          values="${tiltValues}"
-          keyTimes="${keyTimes}" dur="${dur}s"
-          repeatCount="indefinite" calcMode="linear"/>
-        ${birdMarkup}
-      </g>
-    </g>`;
+          values="10 -0.94 0;-50 -0.94 0;10 -0.94 0" dur="0.35s" repeatCount="indefinite"/>
+      </path>
+      <polygon points="7.95,-1.12 12.62,0 7.95,1.68" ${part("beak", colors.birdBeak)}/>
+      <circle cx="4.21" cy="-2.06" r="1.59" ${part("eye", colors.birdEye)}/>
+      <circle cx="4.68" cy="-2.52" r="0.47" ${part("glint", colors.birdGlint)}/>
+    </g>
+  </g>`;
 }
 
-/**
- * Build the <style> block for "auto" theme (prefers-color-scheme media query).
- */
-function buildAutoStyle(dark, light, prefix) {
-  const p = prefix;
-  // CSS custom properties set on :root inside the SVG.
-  const varBlock = (t) => `
+/** <style> block for the "auto" theme (prefers-color-scheme media query). */
+function buildAutoStyle(dark, light, p) {
+  const vars = (t) => `
       --${p}bg: ${t.background};
       --${p}l0: ${t.levels[0]}; --${p}l1: ${t.levels[1]}; --${p}l2: ${t.levels[2]}; --${p}l3: ${t.levels[3]}; --${p}l4: ${t.levels[4]};
       --${p}pipe: ${t.pipe};
       --${p}bird-tail: ${t.birdTail}; --${p}bird-body: ${t.birdBody}; --${p}bird-belly: ${t.birdBelly};
       --${p}bird-wing: ${t.birdWing}; --${p}bird-beak: ${t.birdBeak}; --${p}bird-eye: ${t.birdEye}; --${p}bird-glint: ${t.birdGlint};`;
-
   return `<style>
-    :root {${varBlock(dark)}
+    :root {${vars(dark)}
     }
     @media (prefers-color-scheme: light) {
-      :root {${varBlock(light)}
+      :root {${vars(light)}
       }
     }
     .${p}bg { fill: var(--${p}bg); }
     .${p}l0 { fill: var(--${p}l0); } .${p}l1 { fill: var(--${p}l1); } .${p}l2 { fill: var(--${p}l2); } .${p}l3 { fill: var(--${p}l3); } .${p}l4 { fill: var(--${p}l4); }
-    .${p}pipe-stroke { stroke: var(--${p}pipe); stroke-width: 1.5; }
+    .${p}glow { fill: var(--${p}l4); }
+    .${p}pipe { fill: var(--${p}pipe); fill-opacity: .22; stroke: var(--${p}pipe); stroke-width: 1.5; }
+    .${p}lip { fill: var(--${p}pipe); fill-opacity: .5; stroke: var(--${p}pipe); stroke-width: 1.5; }
     .${p}bird-tail { fill: var(--${p}bird-tail); } .${p}bird-body { fill: var(--${p}bird-body); }
     .${p}bird-belly { fill: var(--${p}bird-belly); } .${p}bird-wing { fill: var(--${p}bird-wing); }
     .${p}bird-beak { fill: var(--${p}bird-beak); } .${p}bird-eye { fill: var(--${p}bird-eye); }
@@ -278,17 +224,17 @@ export function generateFlappySvg(columns, userOptions = {}) {
 
   const isAuto = theme === "auto";
   const baseColors = isAuto ? THEMES.dark : THEMES[theme];
-  // Apply color overrides if provided
   const colors = o.colors ? mergeColorOverrides(baseColors, o.colors) : baseColors;
   // idPrefix namespaces all CSS class names so multiple SVGs in one document
-  // never collide. Defaults to "flapy-<theme>-" when a theme is set.
+  // never collide. Defaults to "flapy-<theme>-".
   const idPrefix = o.idPrefix ?? `flapy-${theme}-`;
 
   const { rows, cellSize, cellGap } = o;
   const pitch = cellSize + cellGap;
-  const dur = o.duration; // seconds per pass
+  const D = o.duration; // seconds per pass
   const sets = o.sets?.length ? o.sets : [{ patterns: ["random"] }];
   const P = sets.length;
+  const TOTAL = D * P;
 
   let cols = normalizeColumns(columns, rows);
   if (cols.length === 0) {
@@ -297,27 +243,18 @@ export function generateFlappySvg(columns, userOptions = {}) {
 
   const width = cols.length * pitch - cellGap;
   const height = rows * pitch - cellGap;
-  // The bird starts just off-screen and keeps flying past the last column,
-  // so every column has time to finish tumbling before the pass ends.
-  const x0 = -BIRD.tail - 2;
-  const travel = width - x0 + 60; // distance the bird flies per pass
-  const centerY = (row) => row * pitch + cellSize / 2;
   const rand = mulberry32(o.seed);
   const randIn = (lo, hi) => lo + rand() * (hi - lo);
 
-  // Random tumble parameters for one pass of one group.
-  const tumble = (startX) => {
-    const start = clamp((startX - x0) / travel, 0, 1);
-    return {
-      start,
-      end: Math.min(start + o.fallDuration / dur, 1 - 2 * EPS * P),
-      dx: randIn(-9, 9),
-      dy: randIn(27, 44),
-      rot: randIn(-20, 20),
-    };
-  };
+  // ---- the flight: linear in x across the middle of each pass ----
+  const x0 = -BIRD.tail - 4;
+  const x1 = width + 60;
+  const flyStart = 0.08 * D;
+  const flyEnd = 0.97 * D;
+  const speed = (x1 - x0) / (flyEnd - flyStart);
+  const timeAt = (x) => flyStart + (x - x0) / speed; // seconds into a pass
 
-  // ---- build the pipes of every set --------------------------------------
+  // ---- pipes of every set ----
   const setPipes = sets.map((set) => {
     const gapRows = clamp(Math.round(set.gapRows ?? o.gapRows), 1, rows - 1);
     const patterns = set.patterns?.length ? set.patterns : ["random"];
@@ -329,82 +266,31 @@ export function generateFlappySvg(columns, userOptions = {}) {
     for (let i = o.pipeOffset; i * pitch < width; i += o.pipeEvery, n++) {
       const name = patterns[Math.floor(n / len) % patterns.length];
       const k = n % len;
-      gapTop =
-        PATTERNS[name]
-          ? clamp(PATTERNS[name](k, maxTop), 0, maxTop)
-          : clamp(gapTop + Math.round(randIn(-2, 2)), 0, maxTop);
+      let next = PATTERNS[name]
+        ? clamp(PATTERNS[name](k, maxTop), 0, maxTop)
+        : clamp(gapTop + Math.round(randIn(-2, 2)), 0, maxTop);
+      // keep neighbouring gaps reachable with a smooth swoop
+      if (pipes.length) next = clamp(next, gapTop - o.maxStep, gapTop + o.maxStep);
+      gapTop = next;
       pipes.push({ x: i * pitch, col: i, gapTop });
     }
-    return { gapRows, pipes };
+    // gap edges in px: pipes cover whole cells, edges sit in the cell gaps
+    const top = (p) => p.gapTop * pitch - cellGap / 2;
+    const bottom = (p) => (p.gapTop + gapRows) * pitch - cellGap / 2;
+    return { gapRows, pipes, top, bottom };
   });
 
-  // Helper: level class name for auto mode (prefixed)
-  const lvlClass = (lvl) => (isAuto ? `${idPrefix}l${lvl}` : null);
-  const pipeClass = isAuto ? `${idPrefix}pipe-stroke` : null;
-
-  // ---- base grid: tumbles in every pass ----------------------------------
-  const base = cols
-    .map((col, i) => {
-      const x = i * pitch;
-      const cells = col
-        .map((lvl, r) =>
-          lvl == null ? "" : rect(x, r * pitch, cellSize, colors.levels[lvl], lvlClass(lvl))
-        )
-        .join("");
-      if (!cells) return "";
-      return tumbleGroup({
-        cells,
-        pivotX: x + cellSize / 2,
-        pivotY: height / 2,
-        passes: sets.map(() => tumble(x + cellSize)),
-        dur,
-      });
-    })
-    .join("");
-
-  // ---- pipes: each only visible during its own set's pass ----------------
-  const pipeSvg = setPipes
-    .map(({ gapRows, pipes }, setIndex) =>
-      pipes
-        .map((p) => {
-          const cells = Array.from({ length: rows }, (_, r) =>
-            r >= p.gapTop && r < p.gapTop + gapRows
-              ? ""
-              : pipeRect(
-                  p.x,
-                  r * pitch,
-                  cellSize,
-                  colors.levels[cols[p.col]?.[r] ?? 0],
-                  colors.pipe,
-                  lvlClass(cols[p.col]?.[r] ?? 0),
-                  pipeClass
-                )
-          ).join("");
-          return tumbleGroup({
-            cells,
-            pivotX: p.x + cellSize / 2,
-            pivotY: height / 2 + 1.5,
-            passes: sets.map((_, q) => (q === setIndex ? tumble(p.x + 4) : null)),
-            dur,
-          });
-        })
-        .join("")
-    )
-    .join("");
-
-  // ---- bird: holds level while crossing a pipe, swoops in between -------
-  // Inside a pipe's "zone" the bird flies dead level at the gap centre, so its
-  // body never touches a pipe. Between zones it eases (and tilts) smoothly.
-  const stepsPerPass = Math.max(2, Math.round(travel / 2));
-  const vals = [];
+  // ---- bird path: level through each gap, cosine swoop between gaps ----
+  const stepsPerPass = Math.max(2, Math.round((x1 - x0) / 3));
+  const birdFrames = [];
   const tilts = [];
-  const kts = [];
-  setPipes.forEach(({ gapRows, pipes }, q) => {
-    const gapCenter = (p) => p.gapTop * pitch + (gapRows * pitch - cellGap) / 2;
+  const birdY = []; // per pass: y(x) for the cell glow
+  setPipes.forEach(({ pipes, top, bottom }, q) => {
+    const b = q * D;
     const zones = pipes.map((p) => ({
-      from: p.x - BIRD.beak,
-      to: p.x + cellSize + BIRD.body + 1,
-      y: gapCenter(p),
+      from: p.x - PIPE.lip - BIRD.beak,
+      to: p.x + cellSize + PIPE.lip + BIRD.tail, // tail clears the pipe before the swoop
+      y: (top(p) + bottom(p)) / 2,
     }));
     const startY = zones.length ? zones[0].y : height / 2;
     const yAt = (x) => {
@@ -412,57 +298,145 @@ export function generateFlappySvg(columns, userOptions = {}) {
       for (let i = 0; i < zones.length; i++) {
         const z = zones[i];
         if (x <= z.to) return z.y; // level inside the zone
-        const n = zones[i + 1];
-        if (!n) return z.y;
-        if (x < n.from) {
-          const t = (x - z.to) / (n.from - z.to);
-          return z.y + ((n.y - z.y) * (1 - Math.cos(Math.PI * t))) / 2;
+        const nz = zones[i + 1];
+        if (!nz) return z.y;
+        if (x < nz.from) {
+          const t = (x - z.to) / (nz.from - z.to);
+          return z.y + ((nz.y - z.y) * (1 - Math.cos(Math.PI * t))) / 2;
         }
       }
       return zones[zones.length - 1].y;
     };
+    birdY.push(yAt);
+    birdFrames.push({ t: b, v: `${f(x0)},${f(startY)}` });
+    tilts.push("0");
     for (let s = 0; s <= stepsPerPass; s++) {
-      const x = x0 + (travel * s) / stepsPerPass;
+      const x = x0 + ((x1 - x0) * s) / stepsPerPass;
       const y = yAt(x);
-      // tilt follows the slope of the path (nose up when climbing)
       const slope = (yAt(x + 1) - yAt(x - 1)) / 2;
-      const tilt = clamp(Math.atan(slope) * 0.6 * (180 / Math.PI), -25, 25);
-      let t = (q + s / stepsPerPass) / P;
-      // end of a pass (except the last) lands just before the next pass starts
-      if (s === stepsPerPass && q < P - 1) t -= EPS;
-      vals.push(`${f(x)},${f(y)}`);
-      tilts.push(f(tilt, 1));
-      kts.push(f(t, 5));
+      tilts.push(f(clamp(Math.atan(slope) * 0.6 * (180 / Math.PI), -25, 25), 1));
+      birdFrames.push({ t: b + flyStart + ((flyEnd - flyStart) * s) / stepsPerPass, v: `${f(x)},${f(y)}` });
     }
+    // park off the right edge until the next pass starts
+    birdFrames.push({ t: b + D - 0.001 * D, v: `${f(x1)},${f(yAt(x1))}` });
+    tilts.push("0");
   });
+  birdFrames.push({ t: TOTAL, v: `${f(x0)},${f(birdY[0](x0))}` });
+  tilts.push("0");
 
-  // For auto mode, apply overrides to both dark and light palettes
-  const autoColorsOverrides = o.colors ?? null;
-  const autoDark = autoColorsOverrides
-    ? mergeColorOverrides(THEMES.dark, autoColorsOverrides.dark ? { ...autoColorsOverrides, ...autoColorsOverrides.dark } : autoColorsOverrides)
-    : THEMES.dark;
-  const autoLight = autoColorsOverrides
-    ? mergeColorOverrides(THEMES.light, autoColorsOverrides.light ? { ...autoColorsOverrides, ...autoColorsOverrides.light } : autoColorsOverrides)
-    : THEMES.light;
-  const styleBlock = isAuto ? `\n  ${buildAutoStyle(autoDark, autoLight, idPrefix)}` : "";
-  const birdPrefix = isAuto ? idPrefix : null;
+  // ---- colours: inline fills, or CSS classes in auto mode ----
+  const autoOv = o.colors ?? null;
+  const autoDark = autoOv ? mergeColorOverrides(THEMES.dark, autoOv.dark ? { ...autoOv, ...autoOv.dark } : autoOv) : THEMES.dark;
+  const autoLight = autoOv ? mergeColorOverrides(THEMES.light, autoOv.light ? { ...autoOv, ...autoOv.light } : autoOv) : THEMES.light;
+  const p = idPrefix;
+  const levelAttr = (lvl) => (isAuto ? `class="${p}l${lvl}"` : `fill="${colors.levels[lvl]}"`);
+  const glowAttr = isAuto ? `class="${p}glow"` : `fill="${colors.levels[4]}"`;
+  const pipeAttr = isAuto ? `class="${p}pipe"` : `fill="${colors.pipe}" fill-opacity=".22" stroke="${colors.pipe}" stroke-width="1.5"`;
+  const lipAttr = isAuto ? `class="${p}lip"` : `fill="${colors.pipe}" fill-opacity=".5" stroke="${colors.pipe}" stroke-width="1.5"`;
 
+  // ---- grid: always visible; cells the bird flies over light up ----
+  const glowFor = (c, r) => {
+    const cx = c * pitch + cellSize / 2;
+    const cy = r * pitch + cellSize / 2;
+    const hits = [];
+    birdY.forEach((yAt, q) => {
+      if (Math.abs(yAt(cx) - cy) <= pitch / 2) hits.push(q * D + timeAt(cx));
+    });
+    return hits;
+  };
+  const pulse = 0.04 * D;
+  const grid = cols
+    .map((col, c) =>
+      col
+        .map((lvl, r) => {
+          if (lvl == null) return "";
+          const x = c * pitch;
+          const y = r * pitch;
+          const cell = `<rect x="${x}" y="${y}" width="${cellSize}" height="${cellSize}" rx="2.5" ${levelAttr(lvl)}/>`;
+          const hits = glowFor(c, r);
+          if (!hits.length) return cell;
+          const fr = [{ t: 0, v: 0 }];
+          for (const t of hits) {
+            fr.push({ t: t - 0.25 * pulse, v: 0 }, { t, v: 0.9 }, { t: t + pulse, v: 0 });
+          }
+          fr.push({ t: TOTAL, v: 0 });
+          const tl = timeline(fr, TOTAL);
+          return `${cell}<rect x="${x}" y="${y}" width="${cellSize}" height="${cellSize}" rx="2.5" ${glowAttr} opacity="0"><animate attributeName="opacity" values="${tl.values}" keyTimes="${tl.keyTimes}" dur="${f(TOTAL, 3)}s" repeatCount="indefinite"/></rect>`;
+        })
+        .join("")
+    )
+    .join("\n  ");
+
+  // ---- pipes: slide in before the bird arrives, slide out after ----
+  const slide = 0.04 * D;
+  const ease = { in: "0.2 0.7 0.3 1", out: "0.6 0 0.9 0.4", hold: "0 0 1 1" };
+  const pipeSvg = setPipes
+    .map(({ pipes, top, bottom }, setIndex) =>
+      pipes
+        .map((pp) => {
+          const b = setIndex * D;
+          const enterBy = timeAt(pp.x - PIPE.lip - BIRD.beak) - 0.01 * D; // fully in before the bird's beak
+          const tIn = clamp(Math.min(timeAt(pp.x - 150), enterBy - slide), 0.005 * D, D);
+          const tOut = clamp(Math.max(timeAt(pp.x + cellSize + PIPE.lip + BIRD.tail + 20), tIn + slide), 0, D - slide - 0.005 * D);
+          // offset is how far the piece sits off-screen when hidden
+          const track = (off) => {
+            const fr = [{ t: 0, v: off, e: ease.hold }];
+            if (b > 0) fr.push({ t: b, v: off, e: ease.hold });
+            fr.push(
+              { t: b + tIn, v: off, e: ease.hold },
+              { t: b + tIn + slide, v: 0, e: ease.in },
+              { t: b + tOut, v: 0, e: ease.hold },
+              { t: b + tOut + slide, v: off, e: ease.out },
+              { t: TOTAL, v: off, e: ease.hold }
+            );
+            const tl = timeline(fr.map((x) => ({ t: x.t, v: `0 ${f(x.v, 1)}` })), TOTAL);
+            const splines = fr.slice(1).map((x) => x.e).join(";");
+            return `<animateTransform attributeName="transform" type="translate" values="${tl.values}" keyTimes="${tl.keyTimes}" calcMode="spline" keySplines="${splines}" dur="${f(TOTAL, 3)}s" repeatCount="indefinite"/>`;
+          };
+          const bx = pp.x - PIPE.body;
+          const bw = cellSize + 2 * PIPE.body;
+          const lx = pp.x - PIPE.lip;
+          const lw = cellSize + 2 * PIPE.lip;
+          let out = "";
+          const gt = top(pp);
+          if (gt > 0) {
+            const bodyH = gt - PIPE.lipH + PIPE.over;
+            out += `<g transform="translate(0 ${f(-gt - PIPE.over, 1)})">${track(-gt - PIPE.over)}` +
+              `<rect x="${bx}" y="${-PIPE.over}" width="${bw}" height="${f(bodyH, 1)}" rx="2" ${pipeAttr}/>` +
+              `<rect x="${lx}" y="${f(gt - PIPE.lipH, 1)}" width="${lw}" height="${PIPE.lipH}" rx="1.5" ${lipAttr}/></g>`;
+          }
+          const gb = bottom(pp);
+          if (gb < height) {
+            const bodyH = height - gb - PIPE.lipH + PIPE.over;
+            out += `<g transform="translate(0 ${f(height - gb + PIPE.over, 1)})">${track(height - gb + PIPE.over)}` +
+              `<rect x="${bx}" y="${f(gb + PIPE.lipH, 1)}" width="${bw}" height="${f(bodyH, 1)}" rx="2" ${pipeAttr}/>` +
+              `<rect x="${lx}" y="${f(gb, 1)}" width="${lw}" height="${PIPE.lipH}" rx="1.5" ${lipAttr}/></g>`;
+          }
+          return out;
+        })
+        .join("\n  ")
+    )
+    .join("\n  ");
+
+  const styleBlock = isAuto ? `\n  ${buildAutoStyle(autoDark, autoLight, p)}` : "";
   const isTransparent = isAuto
-    ? (autoDark.background === "transparent" && autoLight.background === "transparent")
+    ? autoDark.background === "transparent" && autoLight.background === "transparent"
     : colors.background === "transparent";
-  const bgAttr = isAuto
-    ? `class="${idPrefix}bg"`
-    : isTransparent
-      ? ""
-      : `fill="${colors.background}"`;
-  const bgRect = isTransparent
-    ? ""
-    : `\n  <rect width="${width}" height="${height}" ${bgAttr}/>`;
+  const bgAttr = isAuto ? `class="${p}bg"` : `fill="${colors.background}"`;
+  const bgRect = isTransparent ? "" : `\n  <rect width="${width}" height="${height}" ${bgAttr}/>`;
+  const birdTl = timeline(birdFrames, TOTAL);
+  const visFrames = [{ t: 0, v: 1 }];
+  for (let q = 0; q < P; q++) {
+    visFrames.push({ t: q * D + 0.985 * D, v: 0 });
+    if (q < P - 1) visFrames.push({ t: (q + 1) * D, v: 1 });
+  }
+  visFrames.push({ t: TOTAL, v: 0 });
+  const birdVis = timeline(visFrames, TOTAL);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="GitHub contribution graph played as Flappy Bird">${styleBlock}${bgRect}
-  ${base}
+  ${grid}
   ${pipeSvg}
-  ${renderBird(vals.join(";"), tilts.join(";"), kts.join(";"), dur * P, colors, birdPrefix)}
+  ${renderBird(birdTl, tilts.join(";"), birdVis, TOTAL, colors, isAuto ? p : null)}
 </svg>
 `;
 }

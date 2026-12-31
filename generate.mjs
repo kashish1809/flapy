@@ -31,7 +31,7 @@ Options:
   -o, --output <file>    Same as the output-file argument
   -m, --mode <mode>      game (default): pillars built from your graph, a
                          physics bird, score bar and occasional crash
-                         classic: the original tumbling-grid animation
+                         classic: the grid stays put, pipes slide in over it
                          Env fallback: FLAPY_MODE
   -t, --theme <theme>    Color theme (default: dark)
                          game:    dark (= green), ocean, ember, violet, sakura,
@@ -52,7 +52,7 @@ Options:
 
   Color overrides (applied on top of the chosen theme):
       --bird-color <color>     Main bird body color (#rgb or #rrggbb)
-      --pipe-color <color>     classic: pipe outline color; game: score bar color
+      --pipe-color <color>     classic: pipe color; game: score bar color
       --bg <color>             Background color (also accepts "transparent")
       --level-colors <c0,c1,c2,c3,c4>  Five contribution cell colors
 

@@ -48,8 +48,8 @@ test('uses a fallback grid when no columns are provided', () => {
 
 test('clamps out-of-range contribution levels', () => {
   const svg = generateFlappySvg([[-4, 99]], { sets: [{ patterns: ['wave'], gapRows: 3 }] });
-  assert.match(svg, /<rect x="0" y="0" width="11" height="11" rx="2\.5" fill="#1c2127"\/>/);
-  assert.match(svg, /<rect x="0" y="14" width="11" height="11" rx="2\.5" fill="#04c449"\/>/);
+  assert.match(svg, /<rect x="0" y="0" width="11" height="11" rx="2\.5" fill="#161b22"\/>/);
+  assert.match(svg, /<rect x="0" y="14" width="11" height="11" rx="2\.5" fill="#39d353"\/>/);
 });
 
 // ---- Theme tests ----
@@ -63,7 +63,7 @@ test('dark theme is the default and output is unchanged', () => {
     sets: [{ patterns: ['wave'], gapRows: 3 }],
   });
   assert.equal(defaultSvg, explicitDark);
-  assert.match(defaultSvg, /fill="#15181d"/);
+  assert.match(defaultSvg, /fill="#0d1117"/);
 });
 
 test('light theme output contains light palette colors', () => {
@@ -77,7 +77,7 @@ test('light theme output contains light palette colors', () => {
   assert.match(svg, /#40c463/);
   assert.match(svg, /#30a14e/);
   assert.match(svg, /#216e39/);
-  assert.doesNotMatch(svg, /fill="#15181d"/);
+  assert.doesNotMatch(svg, /fill="#0d1117"/);
 });
 
 test('light theme has purple pipes (#8250df), dark does not', () => {
@@ -103,7 +103,7 @@ test('auto theme contains prefers-color-scheme media query', () => {
   assert.match(svg, /<style>/);
   assert.match(svg, /class="flapy-auto-l0"/);
   assert.match(svg, /class="flapy-auto-bg"/);
-  assert.match(svg, /#15181d/);
+  assert.match(svg, /#0d1117/);
   assert.match(svg, /#ffffff/);
 });
 
@@ -1235,7 +1235,7 @@ test('mocked run: default output matches generateFlappySvg', async () => {
     const cols = convertWeeksToColumns(rawWeeks);
     const svg = generateFlappySvg(cols, { duration: 14, theme: 'dark' });
     assert.match(svg, /^<svg xmlns/);
-    assert.match(svg, /fill="#15181d"/);
+    assert.match(svg, /fill="#0d1117"/);
     assert.match(svg, /fill="#f5a623"/); // default bird
   } finally {
     globalThis.fetch = originalFetch;

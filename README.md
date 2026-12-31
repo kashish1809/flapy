@@ -20,7 +20,7 @@ The output is a single self-contained `.svg` with no JavaScript, so it works any
 - Six color palettes on GitHub's dark background `#0d1117` (green, ocean, ember, violet, sakura, mono), plus light and auto
 - Pure SVG and CSS animation, no scripts, no external requests
 - Deterministic output: the same data produces the same SVG, so scheduled commits only change when your contributions do
-- The original tumbling-grid animation is still available as `--mode classic`
+- A calmer layout is available as `--mode classic`: the grid stays put while see-through pipes slide in over it
 - Zero dependencies, just Node.js
 - Optional GitHub Actions workflow to refresh the SVG weekly
 
@@ -52,7 +52,7 @@ GH_TOKEN="your_token_here" node generate.mjs YOUR_GITHUB_USERNAME path/to/output
 | Mode | What it shows |
 | --- | --- |
 | `game` (default) | The grid breaks apart and rebuilds into pillars, a physics-driven bird flies through them with a score bar, and one flight in 15 ends in a crash |
-| `classic` | The original animation: pipes drawn over the grid, cells tumble away behind the bird |
+| `classic` | The grid stays on screen. See-through pipes slide in from the edges ahead of the bird and out behind it, and the cells it flies over light up in a trail |
 
 ```bash
 GH_TOKEN="..." node generate.mjs YOUR_USERNAME --mode classic
@@ -90,7 +90,7 @@ A game-mode SVG is around 650 KB, because every block carries its own animation.
 
 | Theme | Modes | Description |
 | --- | --- | --- |
-| `dark` (default) | both | Game: same as `green`. Classic: dark background, green cells |
+| `dark` (default) | both | Game: same as `green`. Classic: GitHub dark background, green cells, blue pipes |
 | `green` | game | GitHub dark background, GitHub greens, orange bird |
 | `ocean` | game | GitHub dark background, blues, yellow bird |
 | `ember` | game | GitHub dark background, oranges, blue bird |
@@ -195,7 +195,7 @@ All color options are optional. With none of them, output is identical to the de
 # Custom bird color (tail, wing, belly, beak derived automatically)
 GH_TOKEN="..." node generate.mjs YOUR_USERNAME --bird-color "#ff6600"
 
-# Custom pipe color (classic: pipe outline; game: score bar)
+# Custom pipe color (classic: pipes; game: score bar)
 GH_TOKEN="..." node generate.mjs YOUR_USERNAME --pipe-color "#8250df"
 
 # Transparent background (omits the background rect)
@@ -384,10 +384,10 @@ The classic generator exposes its settings through the options object passed to 
 | --- | --- | --- |
 | `theme` | `"dark"` | Color theme: `"dark"`, `"light"`, or `"auto"` |
 | `duration` | `14` | Seconds for one full flight |
-| `pipeEvery` | `4` | A pipe every N columns |
-| `pipeOffset` | `1` | Column index of the first pipe |
+| `pipeEvery` | `6` | A pipe every N columns |
+| `pipeOffset` | `2` | Column index of the first pipe |
 | `gapRows` | `3` | Height of the pipe gap, in rows |
-| `fallDuration` | `0.6` | Seconds a cell group takes to tumble away |
+| `maxStep` | `2` | Most rows the gap can move between neighbouring pipes |
 | `seed` | `1809` | Seed for deterministic randomness |
 | `sets` | 3 sets | Pipe patterns per pass, cycled in order |
 
