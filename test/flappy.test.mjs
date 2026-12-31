@@ -48,7 +48,8 @@ test('uses a fallback grid when no columns are provided', () => {
 
 test('clamps out-of-range contribution levels', () => {
   const svg = generateFlappySvg([[-4, 99]], { sets: [{ patterns: ['wave'], gapRows: 3 }] });
-  assert.match(svg, /<rect x="0" y="0" width="11" height="11" rx="2\.5" fill="#161b22"\/>/);
+  // empty days are faint tiles over the scene
+  assert.match(svg, /<rect x="0" y="0" width="11" height="11" rx="2\.5" fill="#ffffff" fill-opacity="0.055"\/>/);
   assert.match(svg, /<rect x="0" y="14" width="11" height="11" rx="2\.5" fill="#39d353"\/>/);
 });
 
@@ -63,7 +64,7 @@ test('dark theme is the default and output is unchanged', () => {
     sets: [{ patterns: ['wave'], gapRows: 3 }],
   });
   assert.equal(defaultSvg, explicitDark);
-  assert.match(defaultSvg, /fill="#0d1117"/);
+  assert.match(defaultSvg, /stop-color="#070b24"/);
 });
 
 test('light theme output contains light palette colors', () => {
@@ -72,12 +73,12 @@ test('light theme output contains light palette colors', () => {
     sets: [{ patterns: ['wave'], gapRows: 3 }],
   });
   assert.match(svg, /fill="#ffffff"/);
-  assert.match(svg, /#ebedf0/);
+  assert.match(svg, /stop-color="#6fb1f2"/);
   assert.match(svg, /#9be9a8/);
   assert.match(svg, /#40c463/);
   assert.match(svg, /#30a14e/);
   assert.match(svg, /#216e39/);
-  assert.doesNotMatch(svg, /fill="#0d1117"/);
+  assert.doesNotMatch(svg, /stop-color="#070b24"/);
 });
 
 test('light theme has purple pipes (#8250df), dark does not', () => {
@@ -101,9 +102,10 @@ test('auto theme contains prefers-color-scheme media query', () => {
   });
   assert.match(svg, /prefers-color-scheme:\s*light/);
   assert.match(svg, /<style>/);
-  assert.match(svg, /class="flapy-auto-l0"/);
-  assert.match(svg, /class="flapy-auto-bg"/);
-  assert.match(svg, /#0d1117/);
+  assert.match(svg, /class="flapy-auto-empty"/);
+  assert.match(svg, /class="flapy-auto-sky0"/);
+  assert.match(svg, /class="flapy-auto-stars"/);
+  assert.match(svg, /#070b24/);
   assert.match(svg, /#ffffff/);
 });
 
@@ -637,7 +639,7 @@ test('generateFlappySvg with pipe color override', () => {
     colors: { pipe: '#ff0000' },
     sets: [{ patterns: ['wave'], gapRows: 3 }],
   });
-  assert.match(svg, /stroke="#ff0000"/);
+  assert.match(svg, /fill="#ff0000"/);
   assert.doesNotMatch(svg, /stroke="#3ddc6b"/);
 });
 
@@ -1235,7 +1237,7 @@ test('mocked run: default output matches generateFlappySvg', async () => {
     const cols = convertWeeksToColumns(rawWeeks);
     const svg = generateFlappySvg(cols, { duration: 14, theme: 'dark' });
     assert.match(svg, /^<svg xmlns/);
-    assert.match(svg, /fill="#0d1117"/);
+    assert.match(svg, /stop-color="#070b24"/);
     assert.match(svg, /fill="#f5a623"/); // default bird
   } finally {
     globalThis.fetch = originalFetch;
@@ -1286,7 +1288,7 @@ test('mocked run: with --pipe-color', async () => {
     const rawWeeks = await fetchContributions(opts.username, opts.token, opts.rangeFrom, opts.rangeTo);
     const cols = convertWeeksToColumns(rawWeeks);
     const svg = generateFlappySvg(cols, { duration: opts.duration, theme: opts.theme, colors });
-    assert.match(svg, /stroke="#e91e63"/);
+    assert.match(svg, /fill="#e91e63"/);
   } finally {
     globalThis.fetch = originalFetch;
     if (origToken === undefined) delete process.env.GH_TOKEN;
@@ -1312,7 +1314,7 @@ test('mocked run: with --bg transparent', async () => {
     const rawWeeks = await fetchContributions(opts.username, opts.token, opts.rangeFrom, opts.rangeTo);
     const cols = convertWeeksToColumns(rawWeeks);
     const svg = generateFlappySvg(cols, { duration: opts.duration, theme: opts.theme, colors });
-    assert.doesNotMatch(svg, /<rect width="725" height="95"/);
+    assert.doesNotMatch(svg, /<rect width="725" height="95" fill=/);
   } finally {
     globalThis.fetch = originalFetch;
     if (origToken === undefined) delete process.env.GH_TOKEN;
@@ -1355,7 +1357,7 @@ test('mocked run: with config file', async () => {
         const cols = convertWeeksToColumns(rawWeeks);
         const svg = generateFlappySvg(cols, { duration: opts.duration, theme: opts.theme, colors });
         assert.match(svg, /fill="#00bcd4"/);
-        assert.match(svg, /stroke="#ff9800"/);
+        assert.match(svg, /fill="#ff9800"/);
       } finally {
         globalThis.fetch = originalFetch;
       }

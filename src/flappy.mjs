@@ -40,7 +40,14 @@ const THEMES = {
   dark: {
     background: "#0d1117", // GitHub's dark page colour, so the SVG blends in
     levels: ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"],
-    pipe: "#58a6ff",
+    pipe: "#5b7cfa",
+    // scene (used unless the background colour is overridden)
+    sky: ["#070b24", "#121a45", "#2b2466"], // top, middle, horizon
+    stars: 1, // 1 = twinkling stars, 0 = drifting clouds
+    hillFar: "#262c6e",
+    hillNear: "#171c4a",
+    empty: "#ffffff", // empty-day tiles, drawn faint
+    emptyOpacity: 0.055,
 
     birdTail: "#c9790a",
     birdBody: "#f5a623",
@@ -54,6 +61,12 @@ const THEMES = {
     background: "#ffffff",
     levels: ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"],
     pipe: "#8250df",
+    sky: ["#6fb1f2", "#b5d8fb", "#eef6ff"],
+    stars: 0,
+    hillFar: "#b3dcc0",
+    hillNear: "#8cc9a0",
+    empty: "#ffffff",
+    emptyOpacity: 0.4,
 
     birdTail: "#b35900",
     birdBody: "#e8912d",
@@ -185,12 +198,68 @@ function renderBird(tl, tilts, vis, dur, colors, prefix) {
   </g>`;
 }
 
+/**
+ * Sky gradient, stars or clouds, and two layers of rolling hills that
+ * scroll left at different speeds. Every layer tiles seamlessly.
+ * `c(name)` returns the fill/stop attribute for a scene colour.
+ */
+function renderScene(w, h, p, c, rand, showStars, showClouds) {
+  const tile = (amp, base, waves, phase) => {
+    const pts = [];
+    for (let x = 0; x <= 2 * w; x += 6) {
+      let y = base;
+      waves.forEach(([k, a], i) => (y -= a * amp * (1 + Math.sin((2 * Math.PI * k * x) / w + phase[i])) / 2));
+      pts.push(`${x},${f(y, 1)}`);
+    }
+    return `M0,${h + 1} L${pts.join(" ")} L${2 * w},${h + 1}Z`;
+  };
+  const roll = (secs) =>
+    `<animateTransform attributeName="transform" type="translate" values="0 0;${-w} 0" dur="${secs}s" repeatCount="indefinite"/>`;
+  const ph = () => [rand() * 6.28, rand() * 6.28, rand() * 6.28];
+  const far = tile(h * 0.42, h, [[3, 0.6], [7, 0.3], [13, 0.1]], ph());
+  const near = tile(h * 0.24, h, [[5, 0.55], [11, 0.35], [19, 0.1]], ph());
+
+  let stars = "";
+  if (showStars) {
+    const n = Math.max(4, Math.round(w / 18));
+    for (let i = 0; i < n; i++) {
+      const x = f(rand() * w, 1), y = f(rand() * h * 0.62, 1), r = f(0.4 + rand() * 0.8, 2);
+      const lo = f(0.15 + rand() * 0.25), hi = f(0.6 + rand() * 0.4);
+      stars += rand() < 0.5
+        ? `<circle cx="${x}" cy="${y}" r="${r}" opacity="${hi}"/>`
+        : `<circle cx="${x}" cy="${y}" r="${r}" opacity="${hi}"><animate attributeName="opacity" values="${hi};${lo};${hi}" dur="${f(2 + rand() * 4, 1)}s" begin="-${f(rand() * 5, 1)}s" repeatCount="indefinite"/></circle>`;
+    }
+    stars = `<g fill="#ffffff" ${c.stars}>${stars}</g>`;
+  }
+  let clouds = "";
+  if (showClouds) {
+    const n = Math.max(2, Math.round(w / 140));
+    let puffs = "";
+    for (let i = 0; i < n; i++) {
+      const cx = rand() * w, cy = 8 + rand() * h * 0.35, s = 0.7 + rand() * 0.6;
+      for (const dx of [0, w]) {
+        const x = cx + dx;
+        puffs += `<ellipse cx="${f(x)}" cy="${f(cy)}" rx="${f(16 * s)}" ry="${f(5 * s)}"/><ellipse cx="${f(x - 6 * s)}" cy="${f(cy - 3 * s)}" rx="${f(8 * s)}" ry="${f(5 * s)}"/><ellipse cx="${f(x + 5 * s)}" cy="${f(cy - 4 * s)}" rx="${f(9 * s)}" ry="${f(6 * s)}"/>`;
+      }
+    }
+    clouds = `<g fill="#ffffff" opacity=".85" ${c.clouds}><g>${roll(90)}${puffs}</g></g>`;
+  }
+  return `<rect width="${w}" height="${h}" fill="url(#${p}sky)"/>
+  ${stars}${clouds}
+  <g opacity=".9"><path d="${far}" ${c.hillFar}>${roll(70)}</path></g>
+  <path d="${near}" ${c.hillNear}>${roll(38)}</path>`;
+}
+
 /** <style> block for the "auto" theme (prefers-color-scheme media query). */
 function buildAutoStyle(dark, light, p) {
   const vars = (t) => `
       --${p}bg: ${t.background};
       --${p}l0: ${t.levels[0]}; --${p}l1: ${t.levels[1]}; --${p}l2: ${t.levels[2]}; --${p}l3: ${t.levels[3]}; --${p}l4: ${t.levels[4]};
       --${p}pipe: ${t.pipe};
+      --${p}sky0: ${t.sky[0]}; --${p}sky1: ${t.sky[1]}; --${p}sky2: ${t.sky[2]};
+      --${p}hill-far: ${t.hillFar}; --${p}hill-near: ${t.hillNear};
+      --${p}empty: ${t.empty}; --${p}empty-op: ${t.emptyOpacity};
+      --${p}stars: ${t.stars}; --${p}clouds: ${1 - t.stars};
       --${p}bird-tail: ${t.birdTail}; --${p}bird-body: ${t.birdBody}; --${p}bird-belly: ${t.birdBelly};
       --${p}bird-wing: ${t.birdWing}; --${p}bird-beak: ${t.birdBeak}; --${p}bird-eye: ${t.birdEye}; --${p}bird-glint: ${t.birdGlint};`;
   return `<style>
@@ -203,8 +272,11 @@ function buildAutoStyle(dark, light, p) {
     .${p}bg { fill: var(--${p}bg); }
     .${p}l0 { fill: var(--${p}l0); } .${p}l1 { fill: var(--${p}l1); } .${p}l2 { fill: var(--${p}l2); } .${p}l3 { fill: var(--${p}l3); } .${p}l4 { fill: var(--${p}l4); }
     .${p}glow { fill: var(--${p}l4); }
-    .${p}pipe { fill: var(--${p}pipe); fill-opacity: .22; stroke: var(--${p}pipe); stroke-width: 1.5; }
-    .${p}lip { fill: var(--${p}pipe); fill-opacity: .5; stroke: var(--${p}pipe); stroke-width: 1.5; }
+    .${p}pipe { fill: var(--${p}pipe); }
+    .${p}sky0 { stop-color: var(--${p}sky0); } .${p}sky1 { stop-color: var(--${p}sky1); } .${p}sky2 { stop-color: var(--${p}sky2); }
+    .${p}hill-far { fill: var(--${p}hill-far); } .${p}hill-near { fill: var(--${p}hill-near); }
+    .${p}empty { fill: var(--${p}empty); fill-opacity: var(--${p}empty-op); }
+    .${p}stars { opacity: var(--${p}stars); } .${p}clouds { opacity: var(--${p}clouds); }
     .${p}bird-tail { fill: var(--${p}bird-tail); } .${p}bird-body { fill: var(--${p}bird-body); }
     .${p}bird-belly { fill: var(--${p}bird-belly); } .${p}bird-wing { fill: var(--${p}bird-wing); }
     .${p}bird-beak { fill: var(--${p}bird-beak); } .${p}bird-eye { fill: var(--${p}bird-eye); }
@@ -329,10 +401,22 @@ export function generateFlappySvg(columns, userOptions = {}) {
   const autoDark = autoOv ? mergeColorOverrides(THEMES.dark, autoOv.dark ? { ...autoOv, ...autoOv.dark } : autoOv) : THEMES.dark;
   const autoLight = autoOv ? mergeColorOverrides(THEMES.light, autoOv.light ? { ...autoOv, ...autoOv.light } : autoOv) : THEMES.light;
   const p = idPrefix;
-  const levelAttr = (lvl) => (isAuto ? `class="${p}l${lvl}"` : `fill="${colors.levels[lvl]}"`);
+  // the scene replaces the flat background unless the background is overridden
+  const bgOverride = o.colors?.background ?? o.colors?.dark?.background ?? o.colors?.light?.background;
+  const scene = bgOverride == null;
+  const levelsOverride = o.colors?.levels != null;
+  const levelAttr = (lvl) => {
+    if (lvl === 0 && scene && !levelsOverride) {
+      return isAuto ? `class="${p}empty"` : `fill="${colors.empty}" fill-opacity="${colors.emptyOpacity}"`;
+    }
+    return isAuto ? `class="${p}l${lvl}"` : `fill="${colors.levels[lvl]}"`;
+  };
   const glowAttr = isAuto ? `class="${p}glow"` : `fill="${colors.levels[4]}"`;
-  const pipeAttr = isAuto ? `class="${p}pipe"` : `fill="${colors.pipe}" fill-opacity=".22" stroke="${colors.pipe}" stroke-width="1.5"`;
-  const lipAttr = isAuto ? `class="${p}lip"` : `fill="${colors.pipe}" fill-opacity=".5" stroke="${colors.pipe}" stroke-width="1.5"`;
+  // solid pipe colour, then a shared highlight/shadow gradient on top
+  const pipeFill = isAuto ? `class="${p}pipe"` : `fill="${colors.pipe}"`;
+  const pipeRect = (x, y, w, h, rx) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" ${pipeFill}/>` +
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="url(#${p}shade)" stroke="#000" stroke-opacity=".35"/>`;
 
   // ---- grid: always visible; cells the bird flies over light up ----
   const glowFor = (c, r) => {
@@ -402,15 +486,15 @@ export function generateFlappySvg(columns, userOptions = {}) {
           if (gt > 0) {
             const bodyH = gt - PIPE.lipH + PIPE.over;
             out += `<g transform="translate(0 ${f(-gt - PIPE.over, 1)})">${track(-gt - PIPE.over)}` +
-              `<rect x="${bx}" y="${-PIPE.over}" width="${bw}" height="${f(bodyH, 1)}" rx="2" ${pipeAttr}/>` +
-              `<rect x="${lx}" y="${f(gt - PIPE.lipH, 1)}" width="${lw}" height="${PIPE.lipH}" rx="1.5" ${lipAttr}/></g>`;
+              pipeRect(bx, -PIPE.over, bw, f(bodyH, 1), 1.5) +
+              pipeRect(lx, f(gt - PIPE.lipH, 1), lw, PIPE.lipH, 1.5) + `</g>`;
           }
           const gb = bottom(pp);
           if (gb < height) {
             const bodyH = height - gb - PIPE.lipH + PIPE.over;
             out += `<g transform="translate(0 ${f(height - gb + PIPE.over, 1)})">${track(height - gb + PIPE.over)}` +
-              `<rect x="${bx}" y="${f(gb + PIPE.lipH, 1)}" width="${bw}" height="${f(bodyH, 1)}" rx="2" ${pipeAttr}/>` +
-              `<rect x="${lx}" y="${f(gb, 1)}" width="${lw}" height="${PIPE.lipH}" rx="1.5" ${lipAttr}/></g>`;
+              pipeRect(bx, f(gb + PIPE.lipH, 1), bw, f(bodyH, 1), 1.5) +
+              pipeRect(lx, f(gb, 1), lw, PIPE.lipH, 1.5) + `</g>`;
           }
           return out;
         })
@@ -423,7 +507,17 @@ export function generateFlappySvg(columns, userOptions = {}) {
     ? autoDark.background === "transparent" && autoLight.background === "transparent"
     : colors.background === "transparent";
   const bgAttr = isAuto ? `class="${p}bg"` : `fill="${colors.background}"`;
-  const bgRect = isTransparent ? "" : `\n  <rect width="${width}" height="${height}" ${bgAttr}/>`;
+  const sc = isAuto
+    ? { stop: (i) => `class="${p}sky${i}"`, hillFar: `class="${p}hill-far"`, hillNear: `class="${p}hill-near"`, stars: `class="${p}stars"`, clouds: `class="${p}clouds"` }
+    : { stop: (i) => `stop-color="${colors.sky[i]}"`, hillFar: `fill="${colors.hillFar}"`, hillNear: `fill="${colors.hillNear}"`, stars: "", clouds: "" };
+  const defs = `\n  <defs>` +
+    (scene ? `<linearGradient id="${p}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" ${sc.stop(0)}/><stop offset=".55" ${sc.stop(1)}/><stop offset="1" ${sc.stop(2)}/></linearGradient>` : "") +
+    `<linearGradient id="${p}shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".3" stop-color="#fff" stop-opacity=".1"/><stop offset=".65" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>` +
+    `<clipPath id="${p}clip"><rect width="${width}" height="${height}" rx="6"/></clipPath></defs>`;
+  const sceneRand = mulberry32(o.seed ^ 0x5ce4e);
+  const bgRect = scene
+    ? `\n  ${renderScene(width, height, p, sc, sceneRand, isAuto || colors.stars === 1, isAuto || colors.stars === 0)}`
+    : isTransparent ? "" : `\n  <rect width="${width}" height="${height}" ${bgAttr}/>`;
   const birdTl = timeline(birdFrames, TOTAL);
   const visFrames = [{ t: 0, v: 1 }];
   for (let q = 0; q < P; q++) {
@@ -433,10 +527,12 @@ export function generateFlappySvg(columns, userOptions = {}) {
   visFrames.push({ t: TOTAL, v: 0 });
   const birdVis = timeline(visFrames, TOTAL);
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="GitHub contribution graph played as Flappy Bird">${styleBlock}${bgRect}
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="GitHub contribution graph played as Flappy Bird">${styleBlock}${defs}
+  <g clip-path="url(#${p}clip)">${bgRect}
   ${grid}
   ${pipeSvg}
   ${renderBird(birdTl, tilts.join(";"), birdVis, TOTAL, colors, isAuto ? p : null)}
+  </g>
 </svg>
 `;
 }
